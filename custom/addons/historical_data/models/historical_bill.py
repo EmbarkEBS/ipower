@@ -6,6 +6,14 @@ class HistoricalBill(models.Model):
     _description = "Historical Vendor Bill"
     _order = "bill_date desc, id desc"
 
+    company_id = fields.Many2one(
+        "res.company",
+        string="Company",
+        required=True,
+        default=lambda self: self.env.company,
+        index=True,
+    )
+
     name = fields.Char(
         string="Reference",
         required=True,
@@ -70,6 +78,15 @@ class HistoricalBillLine(models.Model):
     _name = "historical.data.bill.line"
     _description = "Historical Vendor Bill Line"
     _order = "sequence, id"
+
+    company_id = fields.Many2one(
+        "res.company",
+        string="Company",
+        related="bill_id.company_id",
+        store=True,
+        readonly=True,
+        index=True,
+    )
 
     sequence = fields.Integer(default=10)
     bill_id = fields.Many2one(
