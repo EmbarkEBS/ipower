@@ -14,6 +14,7 @@ accounting entries or modify standard Odoo vendor bills.
     "depends": ["base"],
     "data": [
         "security/ir.model.access.csv",
+        "security/historical_bill_rules.xml",
         "views/historical_bill_views.xml",
         "views/historical_data_menus.xml",
     ],
