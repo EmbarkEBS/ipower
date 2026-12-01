@@ -7,6 +7,7 @@
             <list string="Bills" decoration-muted="bill_status == 'cancelled'">
                 <field name="name" string="Reference"/>
                 <field name="vendor_name"/>
+                <field name="company_id"/>
                 <field name="bill_date"/>
                 <field name="due_date"/>
                 <field name="purchase_order_number"/>
@@ -41,6 +42,7 @@
                             <field name="purchase_order_number"/>
                         </group>
                         <group string="Bill Details">
+                            <field name="company_id"/>
                             <field name="currency"/>
                             <field name="exchange_rate"/>
                             <field name="bill_status"/>
