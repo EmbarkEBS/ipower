@@ -95,26 +95,10 @@
         <field name="model">historical.data.bill</field>
         <field name="arch" type="xml">
             <search string="Search Bills">
-                <field name="name"/>
+                <field name="name" string="Reference"/>
                 <field name="vendor_name"/>
                 <field name="purchase_order_number"/>
                 <field name="bill_status"/>
-                <filter name="filter_draft" string="Draft"
-                        domain="[('bill_status', '=', 'draft')]"/>
-                <filter name="filter_posted" string="Posted"
-                        domain="[('bill_status', '=', 'posted')]"/>
-                <filter name="filter_paid" string="Paid"
-                        domain="[('bill_status', '=', 'paid')]"/>
-                <filter name="filter_overdue" string="Overdue"
-                        domain="[('bill_status', '=', 'overdue')]"/>
-                <group expand="0" string="Group By">
-                    <filter name="group_vendor" string="Vendor"
-                            context="{'group_by': 'vendor_name'}"/>
-                    <filter name="group_status" string="Status"
-                            context="{'group_by': 'bill_status'}"/>
-                    <filter name="group_bill_date" string="Bill Date"
-                            context="{'group_by': 'bill_date'}"/>
-                </group>
             </search>
         </field>
     </record>
