@@ -21,6 +21,15 @@
                 United Arab Emirates<br/>
               TRN: 105336253700003
             </div></t>
+            <t t-if="o.company_id.id == 3"> <div name="company_address" class="mb4">
+                <strong>STROMNET INDUSTRIES L.L.C
+</strong><br/>
+               P.O Box : 3025, P.C : 130 - Al Azaiba, 
+ <br/>
+               Sultanate of Oman.<br/>
+              TRN: OM1100051116
+
+            </div></t>
         </xpath>
 
     </template>
@@ -39,69 +48,130 @@
                 <div style="margin-bottom:5px;color:#888;font-style:italic;">
                     This document is electronically generated and valid without signature or company stamp.
                 </div>
+ <div style="
+            border-top:1px solid #1f3b73;
+            padding-top:6px;
+            text-align:center;
+        ">
+             <t t-if="o.company_id.id == 1">
+           <span>Shed-2, Plot 1586, Umm Dera, Al Raafah, Umm Al Quwain - United Arab Emirates</span></t>
+           <t t-if="o.company_id.id == 2">
+           <span>Shed-1, Plot 1586, Umm Dera, Al Raafah, Umm Al Quwain - United Arab Emirates</span></t>
+           <t t-if="o.company_id.id == 3">
+           <span>P.O Box : 3025, P.C : 130 - Al Azaiba, Sultanate of Oman.</span></t>
+            <!--<t t-if="company.street2">
+                <span t-esc="company.street2"/>
+            </t>
 
-              <t t-if="o.company_id.id == 1">  <div style="
-                    border-top:1px solid #1f3b73;
-                    padding-top:6px;
-                    text-align:center;
-                    font-size:11px;
-                    line-height:1.5;
-                ">
+            
+            <span t-esc="company.city or ''"/>
+            -
+            <span t-esc="company.country_id.name or ''"/>-->
 
-                    Shed-2, Plot 1586, Umm Dera, Al Raafah,
-                    Umm Al Quwain - United Arab Emirates
+            <br/>
 
-                    <br/>
+            CR No:
+            <span t-esc="company.company_registry or 'N/A'"/>
 
-                    CR No: 1024983 |
-                    info@ipowerelectrika.com |
-                    www.ipowerelectrika.com
+            |
 
-                </div></t>
-   <t t-if="o.company_id.id == 1">  <div style="
-                    border-top:1px solid #1f3b73;
-                    padding-top:6px;
-                    text-align:center;
-                    font-size:11px;
-                    line-height:1.5;
-                ">
+            <span t-esc="company.email or ''"/>
 
-                    Shed-1, Plot 1586, Umm Dera, Al Raafah,
-                    Umm Al Quwain - United Arab Emirates
+            |
 
-                    <br/>
+         <span t-esc="(company.website or '').replace('http://', '').replace('https://', '')"/>
 
-                    CR No: 1024983 |
-                    info@ipowerelectrika.com |
-                    www.ipowerelectrika.com
+        </div>
 
-                </div></t>
-            </div>
+    </div>
 
-            <div style="
-                   height:25px;
+    <!-- FULL BLEED BAR -->
+   <!-- ABSOLUTE FULL WIDTH BAR -->
+                           <!-- FULL WIDTH FOOTER BORDER -->
+           <t t-if="o.company_id.id == 1"> 
+<div style="
+    width:auto;
+    height:25px;
     overflow:hidden;
     margin-top:5px;
-    margin-left:-40px !important;
-    margin-right:-50px !important;
-    margin-bottom:-20px !important;
-    padding-bottom:0;
-            ">
+    margin-left:-40px;
+    margin-right:-50px;
+">
 
-                <svg width="100%"
-                     height="25"
-                     viewBox="0 0 1000 25"
-                     preserveAspectRatio="none">
+    <svg width="100%"
+         height="25"
+         viewBox="0 0 1000 25"
+         preserveAspectRatio="none"
+         xmlns="http://www.w3.org/2000/svg">
 
-                    <polygon points="0,0 260,0 240,25 0,25"
-                             fill="#1f3b73"/>
+        <!-- BLUE 25% -->
+        <polygon points="0,0 260,0 240,25 0,25"
+                 fill="#1f3b73"/>
 
-                    <polygon points="260,0 1000,0 1000,25 240,25"
-                             fill="#e58b39"/>
+        <!-- ORANGE 75% -->
+        <polygon points="260,0 1000,0 1000,25 240,25"
+                 fill="#e58b39"/>
 
-                </svg>
+    </svg>
 
-            </div>
+</div>
+</t>
+ <t t-if="o.company_id.id == 2">
+<div style="
+    width:auto;
+    height:25px;
+    overflow:hidden;
+    margin-top:5px;
+    margin-left:-40px;
+    margin-right:-50px;
+">
+
+    <svg width="100%"
+         height="25"
+         viewBox="0 0 1000 25"
+         preserveAspectRatio="none"
+         xmlns="http://www.w3.org/2000/svg">
+
+        <!-- BLUE 25% -->
+        <polygon points="0,0 260,0 240,25 0,25"
+                 fill="#ffcb08"/>
+
+        <!-- ORANGE 75% -->
+        <polygon points="260,0 1000,0 1000,25 240,25"
+                 fill="#0c4da2"/>
+
+    </svg>
+
+</div>
+ </t>
+     <t t-if="o.company_id.id == 3"> 
+<div style="
+    width:auto;
+    height:25px;
+    overflow:hidden;
+    margin-top:5px;
+    margin-left:-40px;
+    margin-right:-50px;
+">
+
+    <svg width="100%"
+         height="25"
+         viewBox="0 0 1000 25"
+         preserveAspectRatio="none"
+         xmlns="http://www.w3.org/2000/svg">
+
+        <!-- green 25% -->
+          <polygon points="0,0 260,0 240,25 0,25"
+                 fill="#CEDC00"/>
+
+        <!-- dark green 75% -->
+        <polygon points="260,0 1000,0 1000,25 240,25"
+                 fill="#009640"/>
+
+    </svg>
+
+</div>
+</t>
 
         </div>
 
