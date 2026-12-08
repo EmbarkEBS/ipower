@@ -182,7 +182,46 @@ td, th {
 </svg>
    
 </td> </t>
+  <t t-if="o.company_id.id == 3">
+                                              <td style="
+    width:8px;
+    padding:0;
+    vertical-align:top;
+">
+ <svg width="8"
+         height="130"
+         xmlns="http://www.w3.org/2000/svg">
 
+        <defs>
+
+            <!-- VERTICAL ORANGE FADE -->
+            <linearGradient id="verticalFade"
+                            x1="0%"
+                            y1="0%"
+                            x2="0%"
+                            y2="100%">
+
+                <stop offset="0%"
+                      stop-color="#009640"
+                      stop-opacity="1"/>
+
+                <stop offset="100%"
+                      stop-color="#009640"
+                      stop-opacity="0"/>
+
+            </linearGradient>
+
+        </defs>
+
+        <rect x="0"
+              y="0"
+              width="2"
+              height="130"
+              fill="url(#verticalFade)"/>
+
+    </svg>
+   
+</td> </t>
                                             <td style="width:15px;"></td>
 
                                             <td style="
@@ -622,7 +661,7 @@ td, th {
             </tr>-->
 
             <!-- DESCRIPTION -->
-            <tr >
+         <t t-if="line.product_id.description and line.product_id.description.strip()">  <tr >
 
                 <td style="border-bottom:1px solid #d9d9d9;"></td>
 
@@ -637,11 +676,12 @@ td, th {
                         border-bottom:1px solid #d9d9d9 !important;
                     ">
 
-                    <span t-esc="line.product_id.description or ''"/>
+                    <span t-esc="line.product_id.description.strip()"/>
 
                 </td>
 
             </tr>
+            </t>
 
             <t t-set="sn" t-value="sn + 1"/>
 
@@ -792,7 +832,15 @@ td, th {
                                 Notes
                             </strong>
 </t>
-
+<t t-if="o.company_id.id == 3">
+                            <strong style="
+                                font-size:14px;
+                                border-bottom:1px solid #009640;
+                                padding-bottom:2px;
+                            ">
+                                Notes
+                            </strong>
+</t>
                             <div style="
                                 margin-top:10px;
                                 font-size:14px;
@@ -824,6 +872,15 @@ td, th {
         <strong style="
             font-size:14px;
             border-bottom:1px solid #0c4da2;
+            padding-bottom:2px;
+        ">
+        
+                 Our Bank Info:
+        </strong> </t> 
+         <t t-if="o.company_id.id == 3">
+        <strong style="
+            font-size:14px;
+            border-bottom:1px solid #009640;
             padding-bottom:2px;
         ">
         

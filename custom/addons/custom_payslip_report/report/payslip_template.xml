@@ -57,7 +57,14 @@
                         margin-top:10px;
                         margin-bottom:25px;
                     }
- .top-blue{
+ .top-green{
+                        height:3px;
+                        width:100%;
+                        background:#009640;
+                        margin-top:10px;
+                        margin-bottom:25px;
+                    }
+                     .top-blue{
                         height:3px;
                         width:100%;
                         background:#0c4da2;
@@ -161,7 +168,7 @@
                 <table>
                     <tr>
 
-                        <td style="width:25%;vertical-align:top;">
+                        <td style="width:22%;vertical-align:top;">
 
                            <t t-if="o.company_id.id == 1">   <img t-if="o.company_id.logo"
                                  t-att-src="image_data_uri(o.company_id.logo)"
@@ -171,7 +178,10 @@
                                  t-att-src="image_data_uri(o.company_id.logo)"
                                 style="
                                                 max-height:50px;max-height:40px;margin-right:10px;padding-top:10px;"/></t>
-
+   <t t-if="o.company_id.id == 3">   <img t-if="o.company_id.logo"
+                                 t-att-src="image_data_uri(o.company_id.logo)"
+                                style="
+                                                max-height:80px;margin-right:10px;padding-top:10px;"/></t>
                         </td>
 
                       <td style="
@@ -245,6 +255,25 @@
           fill="url(#verticalFade)"/>
 
 </svg> </t>
+<t t-if="o.company_id.id == 3"> 
+   <svg width="8" height="130" xmlns="http://www.w3.org/2000/svg">
+
+        <defs>
+
+            
+            <linearGradient id="verticalFadeGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+
+                <stop offset="0%" stop-color="#009640" stop-opacity="1" />
+
+                <stop offset="100%" stop-color="#009640" stop-opacity="0" />
+
+            </linearGradient>
+
+        </defs>
+
+        <rect x="0" y="0" width="2" height="130" fill="url(#verticalFadeGreen)" />
+
+    </svg></t>
 </td>
 
                        <td style="width:38%;padding-left:15px;vertical-align:top;">
@@ -276,7 +305,7 @@
 
                         </td>
 
-                       <td style="width:36%;vertical-align:top;padding-left:15px;">
+                       <td style="width:39%;vertical-align:top;padding-left:15px;">
 
                             <div style="
                                 color:#0b2d8d;
@@ -301,7 +330,7 @@
         <td style="width:10px;white-space:nowrap;padding:2px 8px 2px 0;">
             :
         </td>
-         <td style="white-space:nowrap;padding:2px 0;">
+         <td style="padding:2px 0;">
             <span t-field="o.name"/>
         </td>
     </tr>
@@ -338,6 +367,7 @@
 
            <t t-if="o.company_id.id == 1">     <div class="top-orange"/></t>
 <t t-if="o.company_id.id == 2"><div class="top-blue"/></t>
+<t t-if="o.company_id.id == 3"><div class="top-green"/></t>
                 <!-- INFO -->
 
                 <table>
@@ -735,6 +765,7 @@
             <td style="vertical-align:middle; padding:0; font-size:8px; white-space:nowrap;">
                 <t t-if="o.company_id.id == 1">PO Box 451269, Shed-2, Plot 1586, Umm Dera, Umm Al Quwain</t>
                 <t t-if="o.company_id.id == 2">PO Box 4084, Shed-1, Plot 1586, Umm Dera, Umm Al Quwain</t>
+            <t t-if="o.company_id.id == 3">PO BOX: 285, Postal Code: 100, Muscat, Sultanate of Oman</t>
             </td>
         </tr>
     </table>
