@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_historical_data_bill_user,historical.data.bill user,model_historical_data_bill,base.group_user,1,1,1,1
+access_historical_data_bill_line_user,historical.data.bill.line user,model_historical_data_bill_line,base.group_user,1,1,1,1
