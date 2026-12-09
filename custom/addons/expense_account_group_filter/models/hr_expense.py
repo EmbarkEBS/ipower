@@ -266,6 +266,7 @@ class HrExpense(models.Model):
     employee_id = fields.Many2one(
         "hr.employee",
         string="Employee",
+        default=lambda self: self.env.user.employee_id,
     )
 
     sale_order_id = fields.Many2one(
