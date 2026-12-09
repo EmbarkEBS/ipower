@@ -263,10 +263,11 @@ class HrExpense(models.Model):
     )
 
     # Employee selection
-    employee_id = fields.Many2one(
-        "hr.employee",
-        string="Employee",
-    )
+    # employee_id = fields.Many2one(
+    #     "hr.employee",
+    #     string="Employee",
+    #     default=lambda self: self.env.user.employee_id,
+    # )
 
     sale_order_id = fields.Many2one(
         "sale.order",
@@ -352,8 +353,8 @@ class HrExpense(models.Model):
             if "vehicle" not in group_name:
                 rec.vehicle_id = False
 
-            if group_name != "employee & hr expenses":
-                rec.employee_id = False
+            # if group_name != "employee & hr expenses":
+            #     rec.employee_id = False
 
             if group_name != "Trading Cost of Revenue":
                 rec.sale_order_id = False
