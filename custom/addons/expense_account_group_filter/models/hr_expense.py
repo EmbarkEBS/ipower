@@ -353,8 +353,8 @@ class HrExpense(models.Model):
             if "vehicle" not in group_name:
                 rec.vehicle_id = False
 
-            if group_name != "employee & hr expenses":
-                rec.employee_id = False
+            # if group_name != "employee & hr expenses":
+            #     rec.employee_id = False
 
             if group_name != "Trading Cost of Revenue":
                 rec.sale_order_id = False
