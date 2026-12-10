@@ -55,6 +55,7 @@
                                     <field name="name" string="Bill Number"/>
                                     <field name="ref" string="Bill Reference"/>
                                     <field name="partner_id" string="Supplier"/>
+                                    <field name="account_id" string="Account" readonly="1"/>
                                     <field name="invoice_date"/>
                                     <field name="amount_total"/>
                                     <field name="currency_id" column_invisible="True"/>
