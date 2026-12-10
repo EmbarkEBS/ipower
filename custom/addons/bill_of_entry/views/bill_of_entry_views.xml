@@ -128,7 +128,7 @@
 
     <!-- Menu -->
     <menuitem id="menu_bill_of_entry_root"
-              name="Import Tracking"
+              name="Bill of Entry"
               sequence="50"
               groups="account.group_account_user"/>
 
