@@ -7,11 +7,11 @@
         <field name="model">bill.of.entry</field>
         <field name="arch" type="xml">
             <list>
-                <field name="name"/>
-                <field name="boe_number"/>
-                <field name="boe_date"/>
+                <field name="name" optional="show"/>
                 <field name="purchase_order_id"/>
-                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="boe_number"/>
+                <field name="boe_date"/>                
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
                 <field name="account_wise_allocated_summary"
                        string="Account-wise Allocated Amount"/>
             </list>
