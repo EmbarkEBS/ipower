@@ -152,6 +152,8 @@
                     }
                     .footer-note{
                         font-size:8px;
+                        margin-top:8px;
+                        line-height:1.5;
                     }
 .payslip-header-info {
     width: 100%;
@@ -192,199 +194,138 @@
                 </style>
 
                 <!-- HEADER -->
-
-                <table>
-                    <tr>
-
-                        <td style="width:22%;vertical-align:top;">
-
-                           <t t-if="o.company_id.id == 1">   <img t-if="o.company_id.logo"
-                                 t-att-src="image_data_uri(o.company_id.logo)"
-                                style="
-                                                max-height:80px;"/></t>  
-                                                <t t-if="o.company_id.id == 2">   <img t-if="o.company_id.logo"
-                                 t-att-src="image_data_uri(o.company_id.logo)"
-                                style="
-                                                max-height:50px;max-height:40px;margin-right:10px;padding-top:10px;"/></t>
-   <t t-if="o.company_id.id == 3">   <img t-if="o.company_id.logo"
-                                 t-att-src="image_data_uri(o.company_id.logo)"
-                                style="
-                                                max-height:80px;margin-right:10px;padding-top:10px;"/></t>
-                        </td>
-
-                      <td style="
-    width:8px;
-    padding:0;
-    vertical-align:top;
-">
-<t t-if="o.company_id.id == 1"> 
-    <svg width="8"
-         height="130"
-         xmlns="http://www.w3.org/2000/svg">
-
-        <defs>
-
-            <!-- VERTICAL ORANGE FADE -->
-            <linearGradient id="verticalFade"
-                            x1="0%"
-                            y1="0%"
-                            x2="0%"
-                            y2="100%">
-
-                <stop offset="0%"
-                      stop-color="#f39223"
-                      stop-opacity="1"/>
-
-                <stop offset="100%"
-                      stop-color="#f39223"
-                      stop-opacity="0"/>
-
-            </linearGradient>
-
-        </defs>
-
-        <rect x="0"
-              y="0"
-              width="2"
-              height="130"
-              fill="url(#verticalFade)"/>
-
-    </svg></t>
-<t t-if="o.company_id.id == 2">
-<svg width="8"
-     height="130"
-     xmlns="http://www.w3.org/2000/svg">
-
-    <defs>
-
-        <!-- VERTICAL BLUE FADE -->
-        <linearGradient id="verticalFade"
-                        x1="0%"
-                        y1="0%"
-                        x2="0%"
-                        y2="100%">
-
-            <stop offset="0%"
-                  stop-color="#0c4da2"
-                  stop-opacity="1"/>
-
-            <stop offset="100%"
-                  stop-color="#0c4da2"
-                  stop-opacity="0"/>
-
-        </linearGradient>
-
-    </defs>
-
-    <rect x="0"
-          y="0"
-          width="2"
-          height="130"
-          fill="url(#verticalFade)"/>
-
-</svg> </t>
-<t t-if="o.company_id.id == 3"> 
-   <svg width="8" height="130" xmlns="http://www.w3.org/2000/svg">
-
-        <defs>
-
-            
-            <linearGradient id="verticalFadeGreen" x1="0%" y1="0%" x2="0%" y2="100%">
-
-                <stop offset="0%" stop-color="#009640" stop-opacity="1" />
-
-                <stop offset="100%" stop-color="#009640" stop-opacity="0" />
-
-            </linearGradient>
-
-        </defs>
-
-        <rect x="0" y="0" width="2" height="130" fill="url(#verticalFadeGreen)" />
-
-    </svg></t>
-</td>
-
-                       <td style="width:38%;padding-left:15px;vertical-align:top;">
-
-                          <div class="company-name-text" style="color:#1f3a93;font-size:14px;font-weight:bold;">
-    <span t-field="o.company_id.name"/>
-</div>
-
-                            <div style="
-                                font-size:13px;">
-                                <span t-field="o.company_id.street"/>  <t t-if="o.company_id.id == 1"><span>, Dubai</span></t>
-                                            <t t-if="o.company_id.id == 2"><span>, Umm Al-Quwain </span></t>
-
-                            </div>
-
-                            <div style="
-                                font-size:13px;">
-                                <span t-esc="o.company_id.country_id.name or ''"/>
-                            </div>
-
-                            <div style="margin-top:10px;font-size:13px;">
-                                TRN :
-                                <span t-field="o.company_id.vat"/>
-                            </div>
-
-                        </td>
-
-                       <td style="width:39%;vertical-align:top;padding-left:15px;">
-
-                           <div class="payslip-title-text" style="color:#0b2d8d;font-size:24px;font-weight:bold;">
-    PAYSLIP
-</div>
-
-                            <div style="font-size:16px;">
-                                <span t-esc="o.date_to.strftime('%B %Y')"/>
-                            </div>
-
-                            
-
-                           <table style="width:100%;font-size:11px;border-collapse:collapse;table-layout:auto;">
-
+<table style="width:100%; border-collapse:collapse;">
     <tr>
-        <td style="width:90px;white-space:nowrap;padding:2px 0;">
-            Payslip No
+        <!-- First Column: Company Logo -->
+        <td style="width:22%; vertical-align:top;">
+            <t t-if="o.company_id.id == 1">
+                <img t-if="o.company_id.logo"
+                     t-att-src="image_data_uri(o.company_id.logo)"
+                     style="max-height:80px;"/>
+            </t>
+            <t t-if="o.company_id.id == 2">
+                <img t-if="o.company_id.logo"
+                     t-att-src="image_data_uri(o.company_id.logo)"
+                     style="max-height:40px; margin-right:10px; padding-top:10px;"/>
+            </t>
+            <t t-if="o.company_id.id == 3">
+                <img t-if="o.company_id.logo"
+                     t-att-src="image_data_uri(o.company_id.logo)"
+                     style="max-height:80px; margin-right:10px; padding-top:10px;"/>
+            </t>
         </td>
-        <td style="width:10px;white-space:nowrap;padding:2px 8px 2px 0;">
-            :
+
+        <!-- Divider Column: Vertical Gradient Line -->
+        <td style="width:8px; padding:0; vertical-align:top;">
+            <t t-if="o.company_id.id == 1">
+                <svg width="8" height="165" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="verticalFade" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#f39223" stop-opacity="1"/>
+                            <stop offset="100%" stop-color="#f39223" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="0" y="0" width="2" height="165" fill="url(#verticalFade)"/>
+                </svg>
+            </t>
+            <t t-if="o.company_id.id == 2">
+                <svg width="8" height="165" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="verticalFade" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#0c4da2" stop-opacity="1"/>
+                            <stop offset="100%" stop-color="#0c4da2" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="0" y="0" width="2" height="165" fill="url(#verticalFade)"/>
+                </svg>
+            </t>
+            <t t-if="o.company_id.id == 3">
+                <svg width="8" height="165" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="verticalFadeGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#009640" stop-opacity="1"/>
+                            <stop offset="100%" stop-color="#009640" stop-opacity="0"/>
+                        </linearGradient>
+                    </defs>
+                    <rect x="0" y="0" width="2" height="165" fill="url(#verticalFadeGreen)"/>
+                </svg>
+            </t>
         </td>
-         <td style="padding:2px 0;">
-            <span t-field="o.name"/>
+
+        <!-- Second Column: L-Shape Layout (Company Name -> Address -> TRN -> Payslip Details) -->
+        <td style="width:77%; padding-left:15px; vertical-align:top;">
+            <!-- Row 1: Prominent Single-Line Company Name -->
+            <div class="company-name-text" style="color:#1f3a93; font-size:20px; font-weight:bold; white-space:nowrap; margin-bottom:4px;">
+                <span t-field="o.company_id.name"/>
+            </div>
+
+            <!-- Row 2: Full-Width Single-Line Address -->
+            <div style="font-size:12px; color:#333333; line-height:1.4;">
+                <span t-field="o.company_id.street"/><t t-if="o.company_id.id == 1"><span>, Dubai</span></t><t t-if="o.company_id.id == 2"><span>, Umm Al-Quwain</span></t><t t-if="o.company_id.country_id"><span>, <span t-esc="o.company_id.country_id.name"/></span></t>
+            </div>
+
+            <!-- Row 3: TRN on Next Line -->
+            <div t-if="o.company_id.vat" style="font-size:12px; color:#333333; margin-top:2px; margin-bottom:10px; line-height:1.4;">
+                <strong>TRN :</strong> <span t-field="o.company_id.vat"/>
+            </div>
+            <div t-else="" style="margin-bottom:10px;"></div>
+
+            <!-- Row 4: Clean Payslip Details Section (Left Title/Month vertically centered with metadata, Right Metadata) -->
+            <table style="width:100%; border-collapse:collapse; border-top:1px solid #e0e0e0; padding-top:6px;">
+                <tr>
+                    <!-- Left Side of Payslip Row: Payslip Heading & Period vertically centered -->
+                    <td style="width:32%; vertical-align:middle; padding-top:6px;">
+                        <div class="payslip-title-text" style="color:#0b2d8d; font-size:15px; font-weight:bold; letter-spacing:0.5px;">
+                            PAYSLIP
+                        </div>
+                        <div style="font-size:12px; color:#444444; margin-top:2px;">
+                            <span t-esc="o.date_to.strftime('%B %Y')"/>
+                        </div>
+                    </td>
+
+                    <!-- Right Side of Payslip Row: Metadata -->
+                    <td style="width:68%; vertical-align:middle; padding-top:6px;">
+                        <table style="width:100%; font-size:11px; border-collapse:collapse; line-height:1.6;">
+                            <tr>
+                                <td style="width:85px; white-space:nowrap; padding:3px 0; font-weight:bold; color:#333333;">
+                                    Payslip No
+                                </td>
+                                <td style="width:10px; white-space:nowrap; padding:3px 6px 3px 0;">
+                                    :
+                                </td>
+                                <td style="padding:3px 0;">
+                                    <span t-field="o.name"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="white-space:nowrap; padding:3px 0; font-weight:bold; color:#333333;">
+                                    Payment Date
+                                </td>
+                                <td style="white-space:nowrap; padding:3px 6px 3px 0;">
+                                    :
+                                </td>
+                                <td style="white-space:nowrap; padding:3px 0;">
+                                    <span t-field="o.date_to"/>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="white-space:nowrap; padding:3px 0; font-weight:bold; color:#333333;">
+                                    Currency
+                                </td>
+                                <td style="white-space:nowrap; padding:3px 6px 3px 0;">
+                                    :
+                                </td>
+                                <td style="white-space:nowrap; padding:3px 0;">
+                                    <span t-field="o.currency_id.name"/>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
         </td>
     </tr>
-
-    <tr>
-        <td style="white-space:nowrap;padding:2px 0;">
-            Payment Date
-        </td>
-        <td style="white-space:nowrap;padding:2px 8px 2px 0;">
-            :
-        </td>
-        <td style="white-space:nowrap;padding:2px 0;">
-            <span t-field="o.date_to"/>
-        </td>
-    </tr>
-
-    <tr>
-        <td style="white-space:nowrap;padding:2px 0;">
-            Currency
-        </td>
-        <td style="white-space:nowrap;padding:2px 8px 2px 0;">
-            :
-        </td>
-        <td style="white-space:nowrap;padding:2px 0;">
-            <span t-field="o.currency_id.name"/>
-        </td>
-    </tr>
-
 </table>
-                        </td>
-
-                    </tr>
-                </table>
-
            <t t-if="o.company_id.id == 1">     <div class="top-orange"/></t>
 <t t-if="o.company_id.id == 2"><div class="top-blue"/></t>
 <t t-if="o.company_id.id == 3"><div class="top-green"/></t>
@@ -687,7 +628,7 @@
 
                 <!-- SUMMARY -->
 
-               <table class="summary" style="width:100%; table-layout:fixed;">
+               <table class="summary" style="width:100%; table-layout:fixed;margin-top:40px">
 
     <tr>
 
@@ -753,21 +694,23 @@
 
 <!-- NOTES -->
 <div style="margin-top:20px;">
-    <div style="font-size:14px;">Notes</div>
+    <div style="font-size:14px; margin-bottom:6px;">Notes</div>
 
     <t t-if="o.company_id.id == 1">
-        <div style="width:45px;height:2px;background:#f58220;margin-top:5px;margin-bottom:10px;"/>
+        <div style="width:45px;height:2px;background:#f58220;margin-top:6px;margin-bottom:14px;"/>
     </t>
     <t t-if="o.company_id.id == 2">
-        <div style="width:45px;height:2px;background:#0c4da2;margin-top:5px;margin-bottom:10px;"/>
+        <div style="width:45px;height:2px;background:#0c4da2;margin-top:6px;margin-bottom:14px;"/>
+    </t>
+    <t t-if="o.company_id.id == 3">
+        <div style="width:45px;height:2px;background:#009640;margin-top:6px;margin-bottom:14px;"/>
     </t>
 
-    <div class="footer-note">
+    <div class="footer-note" style="margin-top:12px; line-height:1.5;">
         This is a system-generated document and does not require any signature.
     </div>
 </div>
 
-<!-- BOTTOM CONTACT STRIP (pinned to bottom of page) -->
 <!-- BOTTOM CONTACT STRIP (pinned to bottom of page) -->
 <div style="position:fixed; bottom:0; left:0; right:0; padding-top:6px;">
     <t t-if="o.company_id.id == 1">
@@ -867,43 +810,12 @@
                 </td>
             </t>
 
-            <!-- PHONE -->
-            <td style="vertical-align:middle; text-align:right; white-space:nowrap;">
-                <table style="border-collapse:collapse; width:auto; margin-left:auto;">
-                    <tr>
-                        <td style="vertical-align:middle; padding:0 4px 0 0; width:16px;">
-                            <t t-if="o.company_id.id == 3">
-                                <svg width="16" height="16" viewBox="0 0 16 16" style="display:block;">
-                                    <circle cx="8" cy="8" r="8" fill="#009640"/>
-                                    <path fill="#fff"
-                                          d="M5 4.2c.3-.3.8-.3 1 0l.9 1.3c.2.3.1.7-.1.9l-.5.5c.5 1 1.3 1.8 2.3 2.3l.5-.5c.2-.2.6-.3.9-.1l1.3.9c.3.2.3.7 0 1l-.6.6c-.5.5-1.2.6-1.9.4C6.6 11 5 9.4 4.2 7.600c-.2-.7-.1-1.400.4-1.900z"/>
-                                </svg>
-                            </t>
-                            <t t-else="">
-                                <svg width="16" height="16" viewBox="0 0 16 16" style="display:block;">
-                                    <circle cx="8" cy="8" r="8" fill="#0b2d8d"/>
-                                    <path fill="#fff"
-                                          d="M5 4.2c.3-.3.8-.3 1 0l.9 1.3c.2.3.1.7-.1.9l-.5.5c.5 1 1.3 1.8 2.3 2.3l.5-.5c.2-.2.6-.3.9-.1l1.3.9c.3.2.3.7 0 1l-.6.6c-.5.5-1.2.6-1.9.4C6.6 11 5 9.4 4.2 7.600c-.2-.7-.1-1.400.4-1.900z"/>
-                                </svg>
-                            </t>
-                        </td>
-                        <td style="vertical-align:middle; padding:0; font-size:8px;">
-                            <span t-field="o.company_id.phone"/>
-                        </td>
-                    </tr>
-                </table>
-            </td>
-
         </tr>
     </table>
 </div>
+
             </div>
-
         </t>
-
     </t>
-
 </template>
-
-
 </odoo>
