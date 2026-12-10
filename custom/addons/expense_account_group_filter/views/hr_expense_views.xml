@@ -32,10 +32,10 @@
                        options="{'no_create': True}"/>
 
                 <!-- Employee -->
-                <!-- <field name="employee_id"
+                <field name="employee_name"
                        invisible="not show_employee"
                        required="show_employee"
-                       options="{'no_create': True}"/> -->
+                       options="{'no_create': True}"/>
 
                 <!-- Sale Order -->
                 <field name="sale_order_id"
