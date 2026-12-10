@@ -55,12 +55,6 @@ class BillOfEntry(models.Model):
         readonly=True,
     )
 
-    vendor_bill_line_ids = fields.One2many(
-        "bill.of.entry.vendor.bill.line",
-        "bill_of_entry_id",
-        string="Vendor Bills",
-    )
-
     additional_bill_line_ids = fields.One2many(
         "bill.of.entry.additional.line",
         "bill_of_entry_id",
@@ -157,8 +151,6 @@ class BillOfEntry(models.Model):
                     or "New"
                 )
         return super().create(vals_list)
-        records._sync_vendor_bill_lines()
-        return records
 
     @api.depends("purchase_order_id")
     def _compute_boe_details(self):
