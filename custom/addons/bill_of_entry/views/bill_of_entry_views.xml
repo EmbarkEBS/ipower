@@ -7,11 +7,11 @@
         <field name="model">bill.of.entry</field>
         <field name="arch" type="xml">
             <list>
-                <field name="name"/>
-                <field name="boe_number"/>
-                <field name="boe_date"/>
+                <field name="name" optional="show"/>
                 <field name="purchase_order_id"/>
-                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="boe_number"/>
+                <field name="boe_date"/>                
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
                 <field name="account_wise_allocated_summary"
                        string="Account-wise Allocated Amount"/>
             </list>
@@ -55,6 +55,7 @@
                                     <field name="name" string="Bill Number"/>
                                     <field name="ref" string="Bill Reference"/>
                                     <field name="partner_id" string="Supplier"/>
+                                    <field name="account_id" string="Account" readonly="1"/>
                                     <field name="invoice_date"/>
                                     <field name="amount_total"/>
                                     <field name="currency_id" column_invisible="True"/>
@@ -128,7 +129,7 @@
 
     <!-- Menu -->
     <menuitem id="menu_bill_of_entry_root"
-              name="Import Tracking"
+              name="Bill of Entry"
               sequence="50"
               groups="account.group_account_user"/>
 

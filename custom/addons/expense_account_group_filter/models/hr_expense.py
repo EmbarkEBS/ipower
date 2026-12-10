@@ -269,6 +269,10 @@ class HrExpense(models.Model):
     #     default=lambda self: self.env.user.employee_id,
     # )
 
+    # employee_name = fields.Char(
+    #     string="Employee",
+    # )
+
     sale_order_id = fields.Many2one(
         "sale.order",
         string="Sale Order",
@@ -331,9 +335,9 @@ class HrExpense(models.Model):
                 "vehicle" in group_name
             )
 
-            rec.show_employee = (
-                group_name == "employee & hr expenses"
-            )
+            # rec.show_employee = (
+            #     group_name == "employee & hr expenses"
+            # )
 
             rec.show_project = (
                 group_name == "Trading Cost of Revenue".lower()
@@ -354,7 +358,7 @@ class HrExpense(models.Model):
                 rec.vehicle_id = False
 
             # if group_name != "employee & hr expenses":
-            #     rec.employee_id = False
+            #     rec.employee_name = False
 
             if group_name != "Trading Cost of Revenue":
                 rec.sale_order_id = False
@@ -362,7 +366,7 @@ class HrExpense(models.Model):
     @api.constrains(
         "account_group_id",
         "vehicle_id",
-        "employee_id",
+        # "employee_name",
         "sale_order_id",
     )
     def _check_conditional_required_fields(self):
@@ -380,13 +384,13 @@ class HrExpense(models.Model):
                     _("Please select a Vehicle Number.")
                 )
 
-            if (
-                group_name == "employee & hr expenses"
-                and not rec.employee_id
-            ):
-                raise ValidationError(
-                    _("Please select an Employee.")
-                )
+            # if (
+            #     group_name == "employee & hr expenses"
+            #     and not rec.employee_name
+            # ):
+            #     raise ValidationError(
+            #         _("Please select an Employee.")
+            #     )
 
             if (
                 group_name == "Trading Cost of Revenue"
