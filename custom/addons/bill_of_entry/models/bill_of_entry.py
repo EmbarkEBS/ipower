@@ -214,9 +214,6 @@ class BillOfEntry(models.Model):
         Line = self.env["bill.of.entry.vendor.bill.line"]
     
         for record in self:
-            if not record.id:
-                continue
-    
             bills = record._get_vendor_bills()
     
             existing_lines = Line.search([
@@ -226,50 +223,57 @@ class BillOfEntry(models.Model):
             existing_by_bill = {
                 line.move_id.id: line
                 for line in existing_lines
+                if line.move_id
             }
     
             bill_ids = bills.ids
     
-            # Remove lines for bills no longer related to this PO.
-            (existing_lines.filtered(
-                lambda line: line.move_id.id not in bill_ids
-            )).unlink()
+            # Remove records for bills no longer linked to this PO.
+            obsolete_lines = existing_lines.filtered(
+                lambda line: (
+                    not line.move_id
+                    or line.move_id.id not in bill_ids
+                )
+            )
+            obsolete_lines.unlink()
     
-            # Create missing vendor bill lines.
+            # Create missing vendor bill records.
             for bill in bills:
                 if bill.id not in existing_by_bill:
                     Line.create({
                         "bill_of_entry_id": record.id,
                         "move_id": bill.id,
-                        "currency_rate": record._get_vendor_bill_currency_rate(bill),
+                        "currency_rate": (
+                            record._get_vendor_bill_currency_rate(bill)
+                        ),
                     })
     
     
-    @api.onchange("purchase_order_id", "company_id")
-    def _onchange_vendor_bill_lines(self):
-        for record in self:
-            bills = record._get_vendor_bills()
+    # @api.onchange("purchase_order_id", "company_id")
+    # def _onchange_vendor_bill_lines(self):
+    #     for record in self:
+    #         bills = record._get_vendor_bills()
     
-            existing_rates = {
-                line.move_id.id: line.currency_rate
-                for line in record.vendor_bill_line_ids
-                if line.move_id
-            }
+    #         existing_rates = {
+    #             line.move_id.id: line.currency_rate
+    #             for line in record.vendor_bill_line_ids
+    #             if line.move_id
+    #         }
     
-            commands = [(5, 0, 0)]
+    #         commands = [(5, 0, 0)]
     
-            for bill in bills:
-                rate = existing_rates.get(bill.id)
+    #         for bill in bills:
+    #             rate = existing_rates.get(bill.id)
     
-                if rate is None:
-                    rate = record._get_vendor_bill_currency_rate(bill)
+    #             if rate is None:
+    #                 rate = record._get_vendor_bill_currency_rate(bill)
     
-                commands.append((0, 0, {
-                    "move_id": bill.id,
-                    "currency_rate": rate,
-                }))
+    #             commands.append((0, 0, {
+    #                 "move_id": bill.id,
+    #                 "currency_rate": rate,
+    #             }))
     
-            record.vendor_bill_line_ids = commands
+    #         record.vendor_bill_line_ids = commands
 
     @api.depends("purchase_order_id")
     def _compute_boe_details(self):
