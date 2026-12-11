@@ -79,73 +79,170 @@ class BillOfEntry(models.Model):
         compute="_compute_additional_account_summary_html",
         readonly=True,
     )
-    
+
     @api.depends(
-        "additional_bill_line_ids.account_id",
-        "additional_bill_line_ids.currency_id",
-        "additional_bill_line_ids.allocated_amount",
+        "vendor_bill_line_ids.account_id",
+        "vendor_bill_line_ids.total_aed",
     )
     def _compute_additional_account_summary_html(self):
         for record in self:
             totals = {}
-    
-            for line in record.additional_bill_line_ids:
-                if not line.account_id or not line.currency_id:
+
+            for line in record.vendor_bill_line_ids:
+                if not line.account_id:
                     continue
-    
-                key = (line.account_id.id, line.currency_id.id)
-    
-                if key not in totals:
-                    totals[key] = {
+
+                account_id = line.account_id.id
+
+                if account_id not in totals:
+                    totals[account_id] = {
                         "account": line.account_id.display_name,
-                        "currency": line.currency_id,
                         "amount": 0.0,
                     }
-    
-                totals[key]["amount"] += line.allocated_amount
-    
+
+                totals[account_id]["amount"] += line.total_aed
+
             rows = []
-    
+            grand_total = 0.0
+
             for item in sorted(
                 totals.values(),
                 key=lambda value: value["account"],
             ):
-                currency = item["currency"]
-                amount = currency.round(item["amount"])
+                amount = record.currency_id.round(item["amount"])
+                grand_total += amount
+
                 formatted_amount = f"{amount:,.2f}"
-    
+                currency = record.currency_id
+
                 if currency.position == "before":
-                    formatted_amount = f"{currency.symbol} {formatted_amount}"
+                    formatted_amount = (
+                        f"{currency.symbol} {formatted_amount}"
+                    )
                 else:
-                    formatted_amount = f"{formatted_amount} {currency.symbol}"
-    
+                    formatted_amount = (
+                        f"{formatted_amount} {currency.symbol}"
+                    )
+
                 rows.append(
                     Markup(
-                        "<tr><td>{}</td><td class='text-end'>{}</td></tr>"
+                        "<tr><td>{}</td>"
+                        "<td class='text-end'>{}</td></tr>"
                     ).format(
                         escape(item["account"]),
                         escape(formatted_amount),
                     )
                 )
-    
+
             if rows:
+                grand_total = record.currency_id.round(grand_total)
+
+                total_formatted = f"{grand_total:,.2f}"
+
+                if record.currency_id.position == "before":
+                    total_formatted = (
+                        f"{record.currency_id.symbol} {total_formatted}"
+                    )
+                else:
+                    total_formatted = (
+                        f"{total_formatted} {record.currency_id.symbol}"
+                    )
+
                 record.additional_account_summary_html = Markup(
                     """
                     <table class="table table-sm table-bordered">
                         <thead>
                             <tr>
                                 <th>Account</th>
-                                <th class="text-end">Total Allocated Amount</th>
+                                <th class="text-end">
+                                    Account-wise Allocated Amount
+                                </th>
                             </tr>
                         </thead>
                         <tbody>{}</tbody>
+                        <tfoot>
+                            <tr>
+                                <th>Total</th>
+                                <th class="text-end">{}</th>
+                            </tr>
+                        </tfoot>
                     </table>
                     """
-                ).format(Markup("").join(rows))
+                ).format(
+                    Markup("").join(rows),
+                    escape(total_formatted),
+                )
             else:
                 record.additional_account_summary_html = Markup(
                     "<p>No account allocations available.</p>"
                 )
+    
+    # @api.depends(
+    #     "additional_bill_line_ids.account_id",
+    #     "additional_bill_line_ids.currency_id",
+    #     "additional_bill_line_ids.allocated_amount",
+    # )
+    # def _compute_additional_account_summary_html(self):
+    #     for record in self:
+    #         totals = {}
+    
+    #         for line in record.additional_bill_line_ids:
+    #             if not line.account_id or not line.currency_id:
+    #                 continue
+    
+    #             key = (line.account_id.id, line.currency_id.id)
+    
+    #             if key not in totals:
+    #                 totals[key] = {
+    #                     "account": line.account_id.display_name,
+    #                     "currency": line.currency_id,
+    #                     "amount": 0.0,
+    #                 }
+    
+    #             totals[key]["amount"] += line.allocated_amount
+    
+    #         rows = []
+    
+    #         for item in sorted(
+    #             totals.values(),
+    #             key=lambda value: value["account"],
+    #         ):
+    #             currency = item["currency"]
+    #             amount = currency.round(item["amount"])
+    #             formatted_amount = f"{amount:,.2f}"
+    
+    #             if currency.position == "before":
+    #                 formatted_amount = f"{currency.symbol} {formatted_amount}"
+    #             else:
+    #                 formatted_amount = f"{formatted_amount} {currency.symbol}"
+    
+    #             rows.append(
+    #                 Markup(
+    #                     "<tr><td>{}</td><td class='text-end'>{}</td></tr>"
+    #                 ).format(
+    #                     escape(item["account"]),
+    #                     escape(formatted_amount),
+    #                 )
+    #             )
+    
+    #         if rows:
+    #             record.additional_account_summary_html = Markup(
+    #                 """
+    #                 <table class="table table-sm table-bordered">
+    #                     <thead>
+    #                         <tr>
+    #                             <th>Account</th>
+    #                             <th class="text-end">Total Allocated Amount</th>
+    #                         </tr>
+    #                     </thead>
+    #                     <tbody>{}</tbody>
+    #                 </table>
+    #                 """
+    #             ).format(Markup("").join(rows))
+    #         else:
+    #             record.additional_account_summary_html = Markup(
+    #                 "<p>No account allocations available.</p>"
+    #             )
     notes = fields.Text(string="Notes")
 
     @api.model_create_multi
