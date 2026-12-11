@@ -151,7 +151,7 @@
                             
                                     <field name="account_line_ids">
                                         <list create="0">
-                                            <field name="account_id"/>
+                                            <field name="account_id"  readonly="1"/>
                                             <field name="subtotal" readonly="1"/>
                                             <field name="percentage"/>
                                             <field name="allocated_amount" readonly="1"/>
