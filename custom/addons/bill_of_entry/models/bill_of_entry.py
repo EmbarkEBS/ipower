@@ -202,7 +202,7 @@ class BillOfEntry(models.Model):
         for record in self:
             totals = {}
     
-            # Vendor Bill amounts in company currency (AED)
+            # Vendor Bill amounts (company currency - AED)
             for line in record.vendor_bill_line_ids:
                 if not line.account_id or not record.currency_id:
                     continue
@@ -238,21 +238,16 @@ class BillOfEntry(models.Model):
     
             for item in sorted(
                 totals.values(),
-                key=lambda x: (x["account"], x["currency"].name),
+                key=lambda x: (x["account"], x["currency"].name)
             ):
                 currency = item["currency"]
                 amount = currency.round(item["amount"])
-    
                 formatted_amount = f"{amount:,.2f}"
     
                 if currency.position == "before":
-                    formatted_amount = (
-                        f"{currency.symbol} {formatted_amount}"
-                    )
+                    formatted_amount = f"{currency.symbol} {formatted_amount}"
                 else:
-                    formatted_amount = (
-                        f"{formatted_amount} {currency.symbol}"
-                    )
+                    formatted_amount = f"{formatted_amount} {currency.symbol}"
     
                 summary.append(
                     f"{item['account']}: {formatted_amount}"
@@ -508,53 +503,53 @@ class BillOfEntry(models.Model):
 
             record.vendor_bill_ids = bills
 
-    account_wise_allocated_summary = fields.Char(
-        string="Account-wise Allocated Amount",
-        compute="_compute_account_wise_allocated_summary",
-    )
+    # account_wise_allocated_summary = fields.Char(
+    #     string="Account-wise Allocated Amount",
+    #     compute="_compute_account_wise_allocated_summary",
+    # )
     
-    @api.depends(
-        "additional_bill_line_ids.account_id",
-        "additional_bill_line_ids.currency_id",
-        "additional_bill_line_ids.allocated_amount",
-    )
-    def _compute_account_wise_allocated_summary(self):
-        for record in self:
-            totals = {}
+    # @api.depends(
+    #     "additional_bill_line_ids.account_id",
+    #     "additional_bill_line_ids.currency_id",
+    #     "additional_bill_line_ids.allocated_amount",
+    # )
+    # def _compute_account_wise_allocated_summary(self):
+    #     for record in self:
+    #         totals = {}
     
-            for line in record.additional_bill_line_ids:
-                if not line.account_id or not line.currency_id:
-                    continue
+    #         for line in record.additional_bill_line_ids:
+    #             if not line.account_id or not line.currency_id:
+    #                 continue
     
-                key = (line.account_id.id, line.currency_id.id)
+    #             key = (line.account_id.id, line.currency_id.id)
     
-                if key not in totals:
-                    totals[key] = {
-                        "account": line.account_id.display_name,
-                        "currency": line.currency_id,
-                        "amount": 0.0,
-                    }
+    #             if key not in totals:
+    #                 totals[key] = {
+    #                     "account": line.account_id.display_name,
+    #                     "currency": line.currency_id,
+    #                     "amount": 0.0,
+    #                 }
     
-                totals[key]["amount"] += line.allocated_amount
+    #             totals[key]["amount"] += line.allocated_amount
     
-            summary = []
+    #         summary = []
     
-            for item in totals.values():
-                currency = item["currency"]
-                amount = currency.round(item["amount"])
+    #         for item in totals.values():
+    #             currency = item["currency"]
+    #             amount = currency.round(item["amount"])
     
-                formatted_amount = f"{amount:,.2f}"
+    #             formatted_amount = f"{amount:,.2f}"
     
-                if currency.position == "before":
-                    formatted_amount = f"{currency.symbol} {formatted_amount}"
-                else:
-                    formatted_amount = f"{formatted_amount} {currency.symbol}"
+    #             if currency.position == "before":
+    #                 formatted_amount = f"{currency.symbol} {formatted_amount}"
+    #             else:
+    #                 formatted_amount = f"{formatted_amount} {currency.symbol}"
     
-                summary.append(
-                    f"{item['account']}: {formatted_amount}"
-                )
+    #             summary.append(
+    #                 f"{item['account']}: {formatted_amount}"
+    #             )
     
-            record.account_wise_allocated_summary = " | ".join(summary)
+    #         record.account_wise_allocated_summary = " | ".join(summary)
 
     # @api.onchange("additional_bill_ids")
     # def _onchange_additional_bill_ids(self):
