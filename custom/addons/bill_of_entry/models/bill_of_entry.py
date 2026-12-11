@@ -483,6 +483,48 @@ class BillOfEntry(models.Model):
     
             record.account_wise_allocated_summary = " | ".join(summary)
 
+    @api.onchange("additional_bill_ids")
+    def _onchange_additional_bill_ids(self):
+        for record in self:
+            commands = [fields.Command.clear()]
+    
+            for additional_bill in record.additional_bill_ids:
+                bill = additional_bill.move_id
+    
+                if not bill:
+                    continue
+    
+                account_ids = bill.invoice_line_ids.filtered(
+                    lambda line: (
+                        line.display_type == "product"
+                        and line.account_id
+                    )
+                ).mapped("account_id")
+    
+                for account in account_ids:
+                    # Avoid duplicate account rows for the same bill.
+                    existing = record.additional_account_line_ids.filtered(
+                        lambda line: (
+                            line.move_id == bill
+                            and line.account_id == account
+                        )
+                    )
+    
+                    percentage = (
+                        existing[:1].percentage if existing else 100.0
+                    )
+    
+                    commands.append(
+                        fields.Command.create({
+                            "additional_bill_id": additional_bill.id,
+                            "move_id": bill.id,
+                            "account_id": account.id,
+                            "percentage": percentage,
+                        })
+                    )
+    
+            record.additional_account_line_ids = commands
+
 
 class BillOfEntryAdditionalLine(models.Model):
     _name = "bill.of.entry.additional.line"
