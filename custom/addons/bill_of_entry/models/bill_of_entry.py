@@ -95,6 +95,9 @@ class BillOfEntry(models.Model):
     @api.depends(
         "vendor_bill_line_ids.account_id",
         "vendor_bill_line_ids.total_aed",
+        "additional_account_line_ids.account_id",
+        "additional_account_line_ids.currency_id",
+        "additional_account_line_ids.allocated_amount",
     )
     def _compute_additional_account_summary_html(self):
         for record in self:
