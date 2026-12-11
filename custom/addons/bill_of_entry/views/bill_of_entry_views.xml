@@ -132,12 +132,31 @@
 
                             <separator string="Select Vendor Bills"/>
                         
-                            <field name="additional_bill_ids">
+                            <!-- <field name="additional_bill_ids">
                                 <list editable="bottom">
                                     <field name="move_id"
                                            string="Vendor Bill"
                                            options="{'no_create': True}"/>
                                 </list>
+                            </field> -->
+                            <field name="additional_bill_ids">
+                                <list editable="bottom">
+                                    <field name="move_id"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <field name="move_id"/>
+                                    </group>
+                            
+                                    <field name="account_line_ids">
+                                        <list editable="bottom">
+                                            <field name="account_id"/>
+                                            <field name="subtotal" readonly="1"/>
+                                            <field name="percentage"/>
+                                            <field name="allocated_amount" readonly="1"/>
+                                        </list>
+                                    </field>
+                                </form>
                             </field>
                         
                             <separator string="Account-wise Allocation Details"/>
