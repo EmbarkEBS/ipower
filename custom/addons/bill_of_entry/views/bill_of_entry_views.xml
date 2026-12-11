@@ -49,7 +49,7 @@
                     <notebook>
 
                         <!-- Vendor Bills -->
-                        <page string="Vendor Bills">
+                        <!-- <page string="Vendor Bills">
                             <field name="vendor_bill_ids" readonly="1">
                                 <list create="0" edit="0" delete="0">
                                     <field name="name" string="Bill Number"/>
@@ -59,6 +59,22 @@
                                     <field name="invoice_date"/>
                                     <field name="amount_total"/>
                                     <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page> -->
+                        <page string="Vendor Bills">
+                            <field name="vendor_bill_line_ids">
+                                <list create="0" delete="0" editable="bottom">
+                                    <field name="name" string="Bill Number" readonly="1"/>
+                                    <field name="ref" string="Bill Reference" readonly="1"/>
+                                    <field name="partner_id" string="Supplier" readonly="1"/>
+                                    <field name="account_id" string="Account" readonly="1"/>
+                                    <field name="invoice_date" readonly="1"/>
+                                    <field name="currency_id" string="Currency" readonly="1"/>
+                                    <field name="amount_total" string="Total Amount" readonly="1"/>
+                                    <field name="currency_rate" string="Currency Rate"/>
+                                    <field name="total_aed" string="Total AED" readonly="1"/>
+                                    <field name="company_currency_id" column_invisible="True"/>
                                 </list>
                             </field>
                         </page>
