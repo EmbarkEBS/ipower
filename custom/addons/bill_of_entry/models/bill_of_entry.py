@@ -503,10 +503,10 @@ class BillOfEntry(models.Model):
 
             record.vendor_bill_ids = bills
 
-    # account_wise_allocated_summary = fields.Char(
-    #     string="Account-wise Allocated Amount",
-    #     compute="_compute_account_wise_allocated_summary",
-    # )
+    account_wise_allocated_summary = fields.Char(
+        string="Account-wise Allocated Amount",
+        compute="_compute_account_wise_allocated_summary",
+    )
     
     # @api.depends(
     #     "additional_bill_line_ids.account_id",
