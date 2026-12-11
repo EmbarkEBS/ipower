@@ -55,6 +55,12 @@ class BillOfEntry(models.Model):
         readonly=True,
     )
 
+    vendor_bill_line_ids = fields.One2many(
+        "bill.of.entry.vendor.bill.line",
+        "bill_of_entry_id",
+        string="Vendor Bills",
+    )
+
     additional_bill_line_ids = fields.One2many(
         "bill.of.entry.additional.line",
         "bill_of_entry_id",
