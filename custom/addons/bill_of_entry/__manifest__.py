@@ -14,7 +14,7 @@
     "data": [
         'security/bill_of_entry_security.xml',
         "security/ir.model.access.csv",
-        "data/sequence.xml",
+        # "data/sequence.xml",
         "views/bill_of_entry_views.xml",
         "views/stock_picking_views.xml",
     ],
