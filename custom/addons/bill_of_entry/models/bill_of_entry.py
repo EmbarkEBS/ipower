@@ -14,6 +14,18 @@ class BillOfEntry(models.Model):
         default="New",
     )
 
+    additional_bill_ids = fields.One2many(
+        "bill.of.entry.additional.bill",
+        "bill_of_entry_id",
+        string="Additional Vendor Bills",
+    )
+    
+    additional_account_line_ids = fields.One2many(
+        "bill.of.entry.additional.account.line",
+        "bill_of_entry_id",
+        string="Account Allocation Details",
+    )
+
     company_id = fields.Many2one(
         "res.company",
         string="Company",
@@ -873,3 +885,186 @@ class BillOfEntryAccountSummary(models.Model):
                     line.currency_id
             )
         """)
+
+class BillOfEntryAdditionalBill(models.Model):
+    _name = "bill.of.entry.additional.bill"
+    _description = "Bill of Entry Additional Vendor Bill"
+
+    bill_of_entry_id = fields.Many2one(
+        "bill.of.entry",
+        required=True,
+        ondelete="cascade",
+    )
+
+    move_id = fields.Many2one(
+        "account.move",
+        string="Vendor Bill",
+        required=True,
+        check_company=True,
+        domain=[
+            ("move_type", "=", "in_invoice"),
+            ("state", "=", "posted"),
+        ],
+    )
+
+    company_id = fields.Many2one(
+        related="bill_of_entry_id.company_id",
+        store=True,
+    )
+
+    @api.onchange("move_id")
+    def _onchange_move_id(self):
+        for record in self:
+            commands = [(5, 0, 0)]
+
+            if record.move_id:
+                accounts = {}
+
+                for invoice_line in record.move_id.invoice_line_ids:
+                    if (
+                        invoice_line.display_type != "product"
+                        or not invoice_line.account_id
+                    ):
+                        continue
+
+                    account_id = invoice_line.account_id.id
+
+                    accounts[account_id] = (
+                        accounts.get(account_id, 0.0)
+                        + invoice_line.price_subtotal
+                    )
+
+                for account_id in accounts:
+                    commands.append((0, 0, {
+                        "account_id": account_id,
+                        "percentage": 100.0,
+                    }))
+
+            record.bill_of_entry_id.additional_account_line_ids = (
+                record.bill_of_entry_id.additional_account_line_ids
+            )
+            record._pending_account_commands = commands if False else commands
+
+    @api.onchange("additional_bill_ids")
+    def _onchange_additional_bill_ids(self):
+        for record in self:
+            commands = [(5, 0, 0)]
+    
+            for additional_bill in record.additional_bill_ids:
+                bill = additional_bill.move_id
+    
+                if not bill:
+                    continue
+    
+                accounts = {}
+    
+                for invoice_line in bill.invoice_line_ids:
+                    if (
+                        invoice_line.display_type == "product"
+                        and invoice_line.account_id
+                    ):
+                        account_id = invoice_line.account_id.id
+                        accounts[account_id] = (
+                            accounts.get(account_id, 0.0)
+                            + invoice_line.price_subtotal
+                        )
+    
+                for account_id in accounts:
+                    commands.append((0, 0, {
+                        "additional_bill_id": additional_bill.id,
+                        "move_id": bill.id,
+                        "account_id": account_id,
+                        "percentage": 100.0,
+                    }))
+    
+            record.additional_account_line_ids = commands
+
+class BillOfEntryAdditionalAccountLine(models.Model):
+    _name = "bill.of.entry.additional.account.line"
+    _description = "Bill of Entry Additional Account Allocation"
+
+    bill_of_entry_id = fields.Many2one(
+        "bill.of.entry",
+        required=True,
+        ondelete="cascade",
+    )
+
+    additional_bill_id = fields.Many2one(
+        "bill.of.entry.additional.bill",
+        required=True,
+        ondelete="cascade",
+    )
+
+    move_id = fields.Many2one(
+        "account.move",
+        string="Vendor Bill",
+        related="additional_bill_id.move_id",
+        store=True,
+    )
+
+    account_id = fields.Many2one(
+        "account.account",
+        string="Account",
+        required=True,
+    )
+
+    currency_id = fields.Many2one(
+        related="move_id.currency_id",
+        store=True,
+    )
+
+    subtotal = fields.Monetary(
+        string="Account Subtotal",
+        currency_field="currency_id",
+        compute="_compute_subtotal",
+        store=True,
+    )
+
+    percentage = fields.Float(
+        string="Percentage",
+        default=100.0,
+    )
+
+    allocated_amount = fields.Monetary(
+        string="Allocated Amount",
+        currency_field="currency_id",
+        compute="_compute_allocated_amount",
+        store=True,
+    )
+
+    @api.depends(
+        "move_id.invoice_line_ids.price_subtotal",
+        "move_id.invoice_line_ids.account_id",
+        "account_id",
+    )
+    def _compute_subtotal(self):
+        for record in self:
+            amount = 0.0
+
+            if record.move_id and record.account_id:
+                lines = record.move_id.invoice_line_ids.filtered(
+                    lambda line: (
+                        line.display_type == "product"
+                        and line.account_id == record.account_id
+                    )
+                )
+                amount = sum(lines.mapped("price_subtotal"))
+
+            record.subtotal = amount
+
+    @api.depends("subtotal", "percentage")
+    def _compute_allocated_amount(self):
+        for record in self:
+            record.allocated_amount = (
+                record.subtotal * record.percentage / 100.0
+            )
+
+    @api.constrains("percentage")
+    def _check_percentage(self):
+        for record in self:
+            if not 0 <= record.percentage <= 100:
+                raise ValidationError(
+                    _("Percentage must be between 0 and 100.")
+                )
+
+
