@@ -949,6 +949,14 @@ class BillOfEntryAdditionalBill(models.Model):
         ],
     )
 
+    partner_id = fields.Many2one(
+        "res.partner",
+        string="Vendor",
+        related="move_id.partner_id",
+        store=True,
+        readonly=True,
+    )
+
     company_id = fields.Many2one(
         related="bill_of_entry_id.company_id",
         store=True,
