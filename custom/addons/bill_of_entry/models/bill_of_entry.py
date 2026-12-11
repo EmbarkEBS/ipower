@@ -150,7 +150,120 @@ class BillOfEntry(models.Model):
                     self.env["ir.sequence"].next_by_code("bill.of.entry")
                     or "New"
                 )
-        return super().create(vals_list)
+    
+        records = super().create(vals_list)
+        records._sync_vendor_bill_lines()
+        return records
+    
+    
+    def write(self, vals):
+        result = super().write(vals)
+    
+        if "purchase_order_id" in vals or "company_id" in vals:
+            self._sync_vendor_bill_lines()
+    
+        return result
+    
+    
+    def _get_vendor_bills(self):
+        self.ensure_one()
+    
+        if not self.purchase_order_id:
+            return self.env["account.move"]
+    
+        return self.env["account.move"].search([
+            ("move_type", "=", "in_invoice"),
+            ("state", "=", "posted"),
+            ("company_id", "=", self.company_id.id),
+            (
+                "invoice_line_ids.purchase_line_id.order_id",
+                "=",
+                self.purchase_order_id.id,
+            ),
+        ])
+    
+    
+    def _get_vendor_bill_currency_rate(self, bill):
+        self.ensure_one()
+    
+        company_currency = self.company_id.currency_id
+        bill_currency = bill.currency_id
+    
+        if company_currency == bill_currency:
+            return 1.0
+    
+        rate_date = bill.invoice_date or bill.date or fields.Date.context_today(self)
+    
+        # Conversion direction: AED to USD.
+        # Example: 1 AED = 0.272109 USD.
+        return self.env["res.currency"]._get_conversion_rate(
+            company_currency,
+            bill_currency,
+            self.company_id,
+            rate_date,
+        )
+    
+    
+    def _sync_vendor_bill_lines(self):
+        Line = self.env["bill.of.entry.vendor.bill.line"]
+    
+        for record in self:
+            if not record.id:
+                continue
+    
+            bills = record._get_vendor_bills()
+    
+            existing_lines = Line.search([
+                ("bill_of_entry_id", "=", record.id),
+            ])
+    
+            existing_by_bill = {
+                line.move_id.id: line
+                for line in existing_lines
+            }
+    
+            bill_ids = bills.ids
+    
+            # Remove lines for bills no longer related to this PO.
+            (existing_lines.filtered(
+                lambda line: line.move_id.id not in bill_ids
+            )).unlink()
+    
+            # Create missing vendor bill lines.
+            for bill in bills:
+                if bill.id not in existing_by_bill:
+                    Line.create({
+                        "bill_of_entry_id": record.id,
+                        "move_id": bill.id,
+                        "currency_rate": record._get_vendor_bill_currency_rate(bill),
+                    })
+    
+    
+    @api.onchange("purchase_order_id", "company_id")
+    def _onchange_vendor_bill_lines(self):
+        for record in self:
+            bills = record._get_vendor_bills()
+    
+            existing_rates = {
+                line.move_id.id: line.currency_rate
+                for line in record.vendor_bill_line_ids
+                if line.move_id
+            }
+    
+            commands = [(5, 0, 0)]
+    
+            for bill in bills:
+                rate = existing_rates.get(bill.id)
+    
+                if rate is None:
+                    rate = record._get_vendor_bill_currency_rate(bill)
+    
+                commands.append((0, 0, {
+                    "move_id": bill.id,
+                    "currency_rate": rate,
+                }))
+    
+            record.vendor_bill_line_ids = commands
 
     @api.depends("purchase_order_id")
     def _compute_boe_details(self):
@@ -387,6 +500,151 @@ class BillOfEntryAdditionalLine(models.Model):
             if line.percentage < 0 or line.percentage > 100:
                 raise ValidationError(
                     _("Percentage must be between 0 and 100.")
+                )
+
+class BillOfEntryVendorBillLine(models.Model):
+    _name = "bill.of.entry.vendor.bill.line"
+    _description = "Bill of Entry Vendor Bill Details"
+    _order = "id"
+
+    bill_of_entry_id = fields.Many2one(
+        "bill.of.entry",
+        string="Bill of Entry",
+        required=True,
+        ondelete="cascade",
+    )
+
+    company_id = fields.Many2one(
+        related="bill_of_entry_id.company_id",
+        store=True,
+        readonly=True,
+    )
+
+    company_currency_id = fields.Many2one(
+        related="bill_of_entry_id.currency_id",
+        readonly=True,
+    )
+
+    move_id = fields.Many2one(
+        "account.move",
+        string="Vendor Bill",
+        required=True,
+        check_company=True,
+        ondelete="restrict",
+    )
+
+    name = fields.Char(
+        string="Bill Number",
+        related="move_id.name",
+        readonly=True,
+    )
+
+    ref = fields.Char(
+        string="Bill Reference",
+        related="move_id.ref",
+        readonly=True,
+    )
+
+    partner_id = fields.Many2one(
+        "res.partner",
+        string="Supplier",
+        related="move_id.partner_id",
+        readonly=True,
+    )
+
+    invoice_date = fields.Date(
+        string="Invoice Date",
+        related="move_id.invoice_date",
+        readonly=True,
+    )
+
+    currency_id = fields.Many2one(
+        "res.currency",
+        related="move_id.currency_id",
+        readonly=True,
+    )
+
+    account_id = fields.Many2one(
+        "account.account",
+        string="Account",
+        compute="_compute_account_id",
+        store=True,
+        readonly=True,
+    )
+
+    amount_total = fields.Monetary(
+        string="Total Amount",
+        related="move_id.amount_total",
+        currency_field="currency_id",
+        readonly=True,
+        store=True,
+    )
+
+    currency_rate = fields.Float(
+        string="Currency Rate",
+        digits=(16, 6),
+        required=True,
+    )
+
+    total_aed = fields.Monetary(
+        string="Total AED",
+        compute="_compute_total_aed",
+        store=True,
+        currency_field="company_currency_id",
+    )
+
+    @api.depends("move_id.invoice_line_ids.account_id")
+    def _compute_account_id(self):
+        for record in self:
+            account = False
+
+            if record.move_id:
+                product_lines = record.move_id.invoice_line_ids.filtered(
+                    lambda line: (
+                        line.display_type == "product"
+                        and line.account_id
+                    )
+                )
+
+                if product_lines:
+                    account = product_lines[0].account_id
+
+            record.account_id = account
+
+    @api.depends("amount_total", "currency_rate")
+    def _compute_total_aed(self):
+        for record in self:
+            if record.currency_rate:
+                record.total_aed = (
+                    record.amount_total / record.currency_rate
+                )
+            else:
+                record.total_aed = 0.0
+
+    @api.constrains("currency_rate")
+    def _check_currency_rate(self):
+        for record in self:
+            if record.currency_rate <= 0:
+                raise ValidationError(
+                    _("Currency rate must be greater than zero.")
+                )
+
+    @api.constrains("move_id", "bill_of_entry_id")
+    def _check_vendor_bill(self):
+        for record in self:
+            bill = record.move_id
+
+            if not bill:
+                continue
+
+            if bill.move_type != "in_invoice" or bill.state != "posted":
+                raise ValidationError(
+                    _("Only posted vendor bills are allowed.")
+                )
+
+            if bill.company_id != record.bill_of_entry_id.company_id:
+                raise ValidationError(
+                    _("Vendor bill and Bill of Entry must belong to the same company.")
                 )
 
 class BillOfEntryAdditionalSummary(models.Model):
