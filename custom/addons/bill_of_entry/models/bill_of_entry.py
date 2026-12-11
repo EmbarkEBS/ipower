@@ -86,15 +86,15 @@ class BillOfEntry(models.Model):
         readonly=True,
     )
 
-    # additional_account_summary_html = fields.Html(
-    #     string="Account Allocation Summary",
-    #     compute="_compute_additional_account_summary_html",
-    #     readonly=True,
-    # )
-    account_wise_allocated_summary = fields.Char(
-        string="Account-wise Allocated Amount",
-        compute="_compute_account_wise_allocated_summary",
+    additional_account_summary_html = fields.Html(
+        string="Account Allocation Summary",
+        compute="_compute_additional_account_summary_html",
+        readonly=True,
     )
+    # account_wise_allocated_summary = fields.Char(
+    #     string="Account-wise Allocated Amount",
+    #     compute="_compute_account_wise_allocated_summary",
+    # )
 
     
     @api.depends(
@@ -104,7 +104,7 @@ class BillOfEntry(models.Model):
         "additional_account_line_ids.currency_id",
         "additional_account_line_ids.allocated_amount",
     )
-    def _compute_account_wise_allocated_summary(self):
+    def _compute_additional_account_summary_html(self):
         for record in self:
             totals = {}
     
