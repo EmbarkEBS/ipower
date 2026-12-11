@@ -150,7 +150,7 @@
                                     </group>
                             
                                     <field name="account_line_ids">
-                                        <list editable="bottom">
+                                        <list>
                                             <field name="account_id"/>
                                             <field name="subtotal" readonly="1"/>
                                             <field name="percentage"/>
