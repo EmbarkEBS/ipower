@@ -915,35 +915,46 @@ class BillOfEntryAdditionalBill(models.Model):
     @api.onchange("move_id")
     def _onchange_move_id(self):
         for record in self:
-            commands = [(5, 0, 0)]
-
-            if record.move_id:
-                accounts = {}
-
-                for invoice_line in record.move_id.invoice_line_ids:
-                    if (
-                        invoice_line.display_type != "product"
-                        or not invoice_line.account_id
-                    ):
-                        continue
-
-                    account_id = invoice_line.account_id.id
-
-                    accounts[account_id] = (
-                        accounts.get(account_id, 0.0)
-                        + invoice_line.price_subtotal
-                    )
-
-                for account_id in accounts:
-                    commands.append((0, 0, {
+            if not record.move_id:
+                record.account_line_ids = [fields.Command.clear()]
+                continue
+    
+            move = record.move_id
+    
+            if move.state != "posted" or move.move_type != "in_invoice":
+                record.account_line_ids = [fields.Command.clear()]
+                return {
+                    "warning": {
+                        "title": _("Invalid Vendor Bill"),
+                        "message": _("Please select a posted Vendor Bill."),
+                    }
+                }
+    
+            account_totals = {}
+    
+            for line in move.invoice_line_ids:
+                if line.display_type != "product" or not line.account_id:
+                    continue
+    
+                account_id = line.account_id.id
+    
+                if account_id not in account_totals:
+                    account_totals[account_id] = 0.0
+    
+                account_totals[account_id] += line.price_subtotal
+    
+            commands = [fields.Command.clear()]
+    
+            for account_id, subtotal in account_totals.items():
+                commands.append(
+                    fields.Command.create({
                         "account_id": account_id,
+                        "subtotal": subtotal,
                         "percentage": 100.0,
-                    }))
-
-            record.bill_of_entry_id.additional_account_line_ids = (
-                record.bill_of_entry_id.additional_account_line_ids
-            )
-            record._pending_account_commands = commands if False else commands
+                    })
+                )
+    
+            record.account_line_ids = commands
 
     @api.onchange("additional_bill_ids")
     def _onchange_additional_bill_ids(self):
