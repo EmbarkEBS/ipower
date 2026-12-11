@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="rule_bill_of_entry_active_company" model="ir.rule">
+        <field name="name">Bill of Entry: Active Company Only</field>
+        <field name="model_id" ref="model_bill_of_entry"/>
+        <field name="domain_force">
+            [('company_id', '=', company_id)]
+        </field>
+    </record>
+
+</odoo>
