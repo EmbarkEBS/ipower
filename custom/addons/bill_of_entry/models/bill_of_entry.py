@@ -86,111 +86,17 @@ class BillOfEntry(models.Model):
         readonly=True,
     )
 
-    additional_account_summary_html = fields.Html(
-        string="Account Allocation Summary",
-        compute="_compute_additional_account_summary_html",
-        readonly=True,
+    # additional_account_summary_html = fields.Html(
+    #     string="Account Allocation Summary",
+    #     compute="_compute_additional_account_summary_html",
+    #     readonly=True,
+    # )
+    account_wise_allocated_summary = fields.Char(
+        string="Account-wise Allocated Amount",
+        compute="_compute_account_wise_allocated_summary",
     )
 
-    # @api.depends(
-    #     "vendor_bill_line_ids.account_id",
-    #     "vendor_bill_line_ids.total_aed",
-    #     "additional_account_line_ids.account_id",
-    #     "additional_account_line_ids.currency_id",
-    #     "additional_account_line_ids.allocated_amount",
-    # )
-    # def _compute_additional_account_summary_html(self):
-    #     for record in self:
-    #         totals = {}
-
-    #         for line in record.vendor_bill_line_ids:
-    #             if not line.account_id:
-    #                 continue
-
-    #             account_id = line.account_id.id
-
-    #             if account_id not in totals:
-    #                 totals[account_id] = {
-    #                     "account": line.account_id.display_name,
-    #                     "amount": 0.0,
-    #                 }
-
-    #             totals[account_id]["amount"] += line.total_aed
-
-    #         rows = []
-    #         grand_total = 0.0
-
-    #         for item in sorted(
-    #             totals.values(),
-    #             key=lambda value: value["account"],
-    #         ):
-    #             amount = record.currency_id.round(item["amount"])
-    #             grand_total += amount
-
-    #             formatted_amount = f"{amount:,.2f}"
-    #             currency = record.currency_id
-
-    #             if currency.position == "before":
-    #                 formatted_amount = (
-    #                     f"{currency.symbol} {formatted_amount}"
-    #                 )
-    #             else:
-    #                 formatted_amount = (
-    #                     f"{formatted_amount} {currency.symbol}"
-    #                 )
-
-    #             rows.append(
-    #                 Markup(
-    #                     "<tr><td>{}</td>"
-    #                     "<td class='text-end'>{}</td></tr>"
-    #                 ).format(
-    #                     escape(item["account"]),
-    #                     escape(formatted_amount),
-    #                 )
-    #             )
-
-    #         if rows:
-    #             grand_total = record.currency_id.round(grand_total)
-
-    #             total_formatted = f"{grand_total:,.2f}"
-
-    #             if record.currency_id.position == "before":
-    #                 total_formatted = (
-    #                     f"{record.currency_id.symbol} {total_formatted}"
-    #                 )
-    #             else:
-    #                 total_formatted = (
-    #                     f"{total_formatted} {record.currency_id.symbol}"
-    #                 )
-
-    #             record.additional_account_summary_html = Markup(
-    #                 """
-    #                 <table class="table table-sm table-bordered">
-    #                     <thead>
-    #                         <tr>
-    #                             <th>Account</th>
-    #                             <th class="text-end">
-    #                                 Account-wise Allocated Amount
-    #                             </th>
-    #                         </tr>
-    #                     </thead>
-    #                     <tbody>{}</tbody>
-    #                     <tfoot>
-    #                         <tr>
-    #                             <th>Total</th>
-    #                             <th class="text-end">{}</th>
-    #                         </tr>
-    #                     </tfoot>
-    #                 </table>
-    #                 """
-    #             ).format(
-    #                 Markup("").join(rows),
-    #                 escape(total_formatted),
-    #             )
-    #         else:
-    #             record.additional_account_summary_html = Markup(
-    #                 "<p>No account allocations available.</p>"
-    #             )
+    
     @api.depends(
         "vendor_bill_line_ids.account_id",
         "vendor_bill_line_ids.total_aed",
@@ -198,11 +104,11 @@ class BillOfEntry(models.Model):
         "additional_account_line_ids.currency_id",
         "additional_account_line_ids.allocated_amount",
     )
-    def _compute_additional_account_summary_html(self):
+    def _compute_account_wise_allocated_summary(self):
         for record in self:
             totals = {}
     
-            # Vendor Bill amounts
+            # Vendor Bill tab amounts (company currency)
             for line in record.vendor_bill_line_ids:
                 if not line.account_id or not record.currency_id:
                     continue
@@ -218,7 +124,7 @@ class BillOfEntry(models.Model):
     
                 totals[key]["amount"] += line.total_aed or 0.0
     
-            # Additional Bill allocations
+            # Additional Bill account allocations
             for line in record.additional_account_line_ids:
                 if not line.account_id or not line.currency_id:
                     continue
@@ -234,8 +140,7 @@ class BillOfEntry(models.Model):
     
                 totals[key]["amount"] += line.allocated_amount or 0.0
     
-            rows = []
-            currency_totals = {}
+            summary = []
     
             for item in sorted(
                 totals.values(),
@@ -244,10 +149,6 @@ class BillOfEntry(models.Model):
                 currency = item["currency"]
                 amount = currency.round(item["amount"])
     
-                currency_totals[currency.id] = (
-                    currency_totals.get(currency.id, 0.0) + amount
-                )
-    
                 formatted_amount = f"{amount:,.2f}"
     
                 if currency.position == "before":
@@ -255,130 +156,81 @@ class BillOfEntry(models.Model):
                 else:
                     formatted_amount = f"{formatted_amount} {currency.symbol}"
     
-                rows.append(
-                    Markup(
-                        "<tr><td>{}</td><td>{}</td>"
-                        "<td class='text-end'>{}</td></tr>"
-                    ).format(
-                        escape(item["account"]),
-                        escape(currency.name),
-                        escape(formatted_amount),
-                    )
+                summary.append(
+                    f"{item['account']}: {formatted_amount}"
                 )
     
-            footer_rows = []
+            record.account_wise_allocated_summary = (
+                "\n".join(summary) if summary else "No account allocations available."
+            )
     
-            for currency_id, total in currency_totals.items():
-                currency = self.env["res.currency"].browse(currency_id)
-                total = currency.round(total)
-                formatted_total = f"{total:,.2f}"
+    # @api.depends(
+    #     "additional_bill_line_ids.account_id",
+    #     "additional_bill_line_ids.currency_id",
+    #     "additional_bill_line_ids.allocated_amount",
+    # )
+    # def _compute_additional_account_summary_html(self):
+    #     for record in self:
+    #         totals = {}
     
-                if currency.position == "before":
-                    formatted_total = f"{currency.symbol} {formatted_total}"
-                else:
-                    formatted_total = f"{formatted_total} {currency.symbol}"
+    #         for line in record.additional_bill_line_ids:
+    #             if not line.account_id or not line.currency_id:
+    #                 continue
     
-                footer_rows.append(
-                    Markup(
-                        "<tr><th colspan='2'>Total ({})</th>"
-                        "<th class='text-end'>{}</th></tr>"
-                    ).format(
-                        escape(currency.name),
-                        escape(formatted_total),
-                    )
-                )
+    #             key = (line.account_id.id, line.currency_id.id)
     
-            if rows:
-                record.additional_account_summary_html = Markup(
-                    """
-                    <table class="table table-sm table-bordered">
-                        <thead>
-                            <tr>
-                                <th>Account</th>
-                                <th>Currency</th>
-                                <th class="text-end">Account-wise Allocated Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody>{}</tbody>
-                        <tfoot>{}</tfoot>
-                    </table>
-                    """
-                ).format(
-                    Markup("").join(rows),
-                    Markup("").join(footer_rows),
-                )
-            else:
-                record.additional_account_summary_html = Markup(
-                    "<p>No account allocations available.</p>"
-                )
+    #             if key not in totals:
+    #                 totals[key] = {
+    #                     "account": line.account_id.display_name,
+    #                     "currency": line.currency_id,
+    #                     "amount": 0.0,
+    #                 }
     
-    @api.depends(
-        "additional_bill_line_ids.account_id",
-        "additional_bill_line_ids.currency_id",
-        "additional_bill_line_ids.allocated_amount",
-    )
-    def _compute_additional_account_summary_html(self):
-        for record in self:
-            totals = {}
+    #             totals[key]["amount"] += line.allocated_amount
     
-            for line in record.additional_bill_line_ids:
-                if not line.account_id or not line.currency_id:
-                    continue
+    #         rows = []
     
-                key = (line.account_id.id, line.currency_id.id)
+    #         for item in sorted(
+    #             totals.values(),
+    #             key=lambda value: value["account"],
+    #         ):
+    #             currency = item["currency"]
+    #             amount = currency.round(item["amount"])
+    #             formatted_amount = f"{amount:,.2f}"
     
-                if key not in totals:
-                    totals[key] = {
-                        "account": line.account_id.display_name,
-                        "currency": line.currency_id,
-                        "amount": 0.0,
-                    }
+    #             if currency.position == "before":
+    #                 formatted_amount = f"{currency.symbol} {formatted_amount}"
+    #             else:
+    #                 formatted_amount = f"{formatted_amount} {currency.symbol}"
     
-                totals[key]["amount"] += line.allocated_amount
+    #             rows.append(
+    #                 Markup(
+    #                     "<tr><td>{}</td><td class='text-end'>{}</td></tr>"
+    #                 ).format(
+    #                     escape(item["account"]),
+    #                     escape(formatted_amount),
+    #                 )
+    #             )
     
-            rows = []
-    
-            for item in sorted(
-                totals.values(),
-                key=lambda value: value["account"],
-            ):
-                currency = item["currency"]
-                amount = currency.round(item["amount"])
-                formatted_amount = f"{amount:,.2f}"
-    
-                if currency.position == "before":
-                    formatted_amount = f"{currency.symbol} {formatted_amount}"
-                else:
-                    formatted_amount = f"{formatted_amount} {currency.symbol}"
-    
-                rows.append(
-                    Markup(
-                        "<tr><td>{}</td><td class='text-end'>{}</td></tr>"
-                    ).format(
-                        escape(item["account"]),
-                        escape(formatted_amount),
-                    )
-                )
-    
-            if rows:
-                record.additional_account_summary_html = Markup(
-                    """
-                    <table class="table table-sm table-bordered">
-                        <thead>
-                            <tr>
-                                <th>Account</th>
-                                <th class="text-end">Total Allocated Amount</th>
-                            </tr>
-                        </thead>
-                        <tbody>{}</tbody>
-                    </table>
-                    """
-                ).format(Markup("").join(rows))
-            else:
-                record.additional_account_summary_html = Markup(
-                    "<p>No account allocations available.</p>"
-                )
-    notes = fields.Text(string="Notes")
+    #         if rows:
+    #             record.additional_account_summary_html = Markup(
+    #                 """
+    #                 <table class="table table-sm table-bordered">
+    #                     <thead>
+    #                         <tr>
+    #                             <th>Account</th>
+    #                             <th class="text-end">Total Allocated Amount</th>
+    #                         </tr>
+    #                     </thead>
+    #                     <tbody>{}</tbody>
+    #                 </table>
+    #                 """
+    #             ).format(Markup("").join(rows))
+    #         else:
+    #             record.additional_account_summary_html = Markup(
+    #                 "<p>No account allocations available.</p>"
+    #             )
+    # notes = fields.Text(string="Notes")
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -481,31 +333,7 @@ class BillOfEntry(models.Model):
                     })
     
     
-    # @api.onchange("purchase_order_id", "company_id")
-    # def _onchange_vendor_bill_lines(self):
-    #     for record in self:
-    #         bills = record._get_vendor_bills()
     
-    #         existing_rates = {
-    #             line.move_id.id: line.currency_rate
-    #             for line in record.vendor_bill_line_ids
-    #             if line.move_id
-    #         }
-    
-    #         commands = [(5, 0, 0)]
-    
-    #         for bill in bills:
-    #             rate = existing_rates.get(bill.id)
-    
-    #             if rate is None:
-    #                 rate = record._get_vendor_bill_currency_rate(bill)
-    
-    #             commands.append((0, 0, {
-    #                 "move_id": bill.id,
-    #                 "currency_rate": rate,
-    #             }))
-    
-    #         record.vendor_bill_line_ids = commands
 
     @api.depends("purchase_order_id")
     def _compute_boe_details(self):
@@ -556,97 +384,9 @@ class BillOfEntry(models.Model):
                 ]
             )
 
-            record.vendor_bill_ids = bills
-
-    account_wise_allocated_summary = fields.Char(
-        string="Account-wise Allocated Amount",
-        compute="_compute_account_wise_allocated_summary",
-    )
+            record.vendor_bill_ids = bills   
     
-    # @api.depends(
-    #     "additional_bill_line_ids.account_id",
-    #     "additional_bill_line_ids.currency_id",
-    #     "additional_bill_line_ids.allocated_amount",
-    # )
-    # def _compute_account_wise_allocated_summary(self):
-    #     for record in self:
-    #         totals = {}
-    
-    #         for line in record.additional_bill_line_ids:
-    #             if not line.account_id or not line.currency_id:
-    #                 continue
-    
-    #             key = (line.account_id.id, line.currency_id.id)
-    
-    #             if key not in totals:
-    #                 totals[key] = {
-    #                     "account": line.account_id.display_name,
-    #                     "currency": line.currency_id,
-    #                     "amount": 0.0,
-    #                 }
-    
-    #             totals[key]["amount"] += line.allocated_amount
-    
-    #         summary = []
-    
-    #         for item in totals.values():
-    #             currency = item["currency"]
-    #             amount = currency.round(item["amount"])
-    
-    #             formatted_amount = f"{amount:,.2f}"
-    
-    #             if currency.position == "before":
-    #                 formatted_amount = f"{currency.symbol} {formatted_amount}"
-    #             else:
-    #                 formatted_amount = f"{formatted_amount} {currency.symbol}"
-    
-    #             summary.append(
-    #                 f"{item['account']}: {formatted_amount}"
-    #             )
-    
-    #         record.account_wise_allocated_summary = " | ".join(summary)
-
-    # @api.onchange("additional_bill_ids")
-    # def _onchange_additional_bill_ids(self):
-    #     for record in self:
-    #         commands = [fields.Command.clear()]
-    
-    #         for additional_bill in record.additional_bill_ids:
-    #             bill = additional_bill.move_id
-    
-    #             if not bill:
-    #                 continue
-    
-    #             account_ids = bill.invoice_line_ids.filtered(
-    #                 lambda line: (
-    #                     line.display_type == "product"
-    #                     and line.account_id
-    #                 )
-    #             ).mapped("account_id")
-    
-    #             for account in account_ids:
-    #                 # Avoid duplicate account rows for the same bill.
-    #                 existing = record.additional_account_line_ids.filtered(
-    #                     lambda line: (
-    #                         line.move_id == bill
-    #                         and line.account_id == account
-    #                     )
-    #                 )
-    
-    #                 percentage = (
-    #                     existing[:1].percentage if existing else 100.0
-    #                 )
-    
-    #                 commands.append(
-    #                     fields.Command.create({
-    #                         "additional_bill_id": additional_bill.id,
-    #                         "move_id": bill.id,
-    #                         "account_id": account.id,
-    #                         "percentage": percentage,
-    #                     })
-    #                 )
-    
-    #         record.additional_account_line_ids = commands
+   
 
 
 class BillOfEntryAdditionalLine(models.Model):
