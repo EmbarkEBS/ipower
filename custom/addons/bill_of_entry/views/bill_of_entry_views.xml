@@ -97,7 +97,7 @@
                         </page> -->
                         
                         <!-- Invoice Line Details -->
-                        <page string="Additional Bill Details">
+                        <!-- <page string="Additional Bill Details">
                             <field name="additional_bill_line_ids">
                                 <list editable="bottom">
                                     <field name="invoice_line_id"
@@ -127,6 +127,39 @@
                                    widget="html"
                                    readonly="1"
                                    nolabel="1"/>
+                        </page> -->
+                        <page string="Additional Bill Details">
+
+                            <separator string="Select Vendor Bills"/>
+                        
+                            <field name="additional_bill_ids">
+                                <list editable="bottom">
+                                    <field name="move_id"
+                                           string="Vendor Bill"
+                                           options="{'no_create': True}"/>
+                                </list>
+                            </field>
+                        
+                            <separator string="Account-wise Allocation Details"/>
+                        
+                            <field name="additional_account_line_ids">
+                                <list editable="bottom">
+                                    <field name="move_id" readonly="1"/>
+                                    <field name="account_id" readonly="1"/>
+                                    <field name="subtotal" readonly="1"/>
+                                    <field name="percentage"/>
+                                    <field name="allocated_amount" readonly="1"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        
+                            <separator string="Account-wise Allocated Amount"/>
+                        
+                            <field name="additional_account_summary_html"
+                                   widget="html"
+                                   readonly="1"
+                                   nolabel="1"/>
+                        
                         </page>
 
                         <!-- Notes -->
