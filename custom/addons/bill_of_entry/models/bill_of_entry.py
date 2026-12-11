@@ -483,47 +483,47 @@ class BillOfEntry(models.Model):
     
             record.account_wise_allocated_summary = " | ".join(summary)
 
-    @api.onchange("additional_bill_ids")
-    def _onchange_additional_bill_ids(self):
-        for record in self:
-            commands = [fields.Command.clear()]
+    # @api.onchange("additional_bill_ids")
+    # def _onchange_additional_bill_ids(self):
+    #     for record in self:
+    #         commands = [fields.Command.clear()]
     
-            for additional_bill in record.additional_bill_ids:
-                bill = additional_bill.move_id
+    #         for additional_bill in record.additional_bill_ids:
+    #             bill = additional_bill.move_id
     
-                if not bill:
-                    continue
+    #             if not bill:
+    #                 continue
     
-                account_ids = bill.invoice_line_ids.filtered(
-                    lambda line: (
-                        line.display_type == "product"
-                        and line.account_id
-                    )
-                ).mapped("account_id")
+    #             account_ids = bill.invoice_line_ids.filtered(
+    #                 lambda line: (
+    #                     line.display_type == "product"
+    #                     and line.account_id
+    #                 )
+    #             ).mapped("account_id")
     
-                for account in account_ids:
-                    # Avoid duplicate account rows for the same bill.
-                    existing = record.additional_account_line_ids.filtered(
-                        lambda line: (
-                            line.move_id == bill
-                            and line.account_id == account
-                        )
-                    )
+    #             for account in account_ids:
+    #                 # Avoid duplicate account rows for the same bill.
+    #                 existing = record.additional_account_line_ids.filtered(
+    #                     lambda line: (
+    #                         line.move_id == bill
+    #                         and line.account_id == account
+    #                     )
+    #                 )
     
-                    percentage = (
-                        existing[:1].percentage if existing else 100.0
-                    )
+    #                 percentage = (
+    #                     existing[:1].percentage if existing else 100.0
+    #                 )
     
-                    commands.append(
-                        fields.Command.create({
-                            "additional_bill_id": additional_bill.id,
-                            "move_id": bill.id,
-                            "account_id": account.id,
-                            "percentage": percentage,
-                        })
-                    )
+    #                 commands.append(
+    #                     fields.Command.create({
+    #                         "additional_bill_id": additional_bill.id,
+    #                         "move_id": bill.id,
+    #                         "account_id": account.id,
+    #                         "percentage": percentage,
+    #                     })
+    #                 )
     
-            record.additional_account_line_ids = commands
+    #         record.additional_account_line_ids = commands
 
 
 class BillOfEntryAdditionalLine(models.Model):
@@ -954,48 +954,24 @@ class BillOfEntryAdditionalBill(models.Model):
         store=True,
     )
 
-    _sql_constraints = [
-        (
-            "unique_bill_per_boe",
-            "unique(bill_of_entry_id, move_id)",
-            "A Vendor Bill can only be selected once.",
-        ),
-    ]
-
-    @api.constrains("move_id", "bill_of_entry_id")
-    def _check_vendor_bill(self):
-        for record in self:
-            if not record.move_id:
-                continue
-
-            if (
-                record.move_id.move_type != "in_invoice"
-                or record.move_id.state != "posted"
-            ):
-                raise ValidationError(
-                    _("Only posted Vendor Bills are allowed.")
-                )
-
-            if (
-                record.move_id.company_id
-                != record.bill_of_entry_id.company_id
-            ):
-                raise ValidationError(
-                    _("The Vendor Bill and Bill of Entry must belong to the same company.")
-                )
+    account_line_ids = fields.One2many(
+        "bill.of.entry.additional.account.line",
+        "additional_bill_id",
+        string="Account Allocations",
+    )
 
     @api.onchange("move_id")
     def _onchange_move_id(self):
         for record in self:
+            record.account_line_ids = [fields.Command.clear()]
+
             if not record.move_id:
                 continue
 
             move = record.move_id
 
-            if (
-                move.move_type != "in_invoice"
-                or move.state != "posted"
-            ):
+            if move.state != "posted" or move.move_type != "in_invoice":
+                record.move_id = False
                 return {
                     "warning": {
                         "title": _("Invalid Vendor Bill"),
@@ -1003,20 +979,48 @@ class BillOfEntryAdditionalBill(models.Model):
                     }
                 }
 
+            account_totals = {}
+
+            for line in move.invoice_line_ids:
+                if line.display_type != "product" or not line.account_id:
+                    continue
+
+                account_id = line.account_id.id
+
+                account_totals[account_id] = (
+                    account_totals.get(account_id, 0.0)
+                    + line.price_subtotal
+                )
+
+            commands = []
+
+            for account_id, subtotal in account_totals.items():
+                commands.append(
+                    fields.Command.create({
+                        "account_id": account_id,
+                        "percentage": 100.0,
+                    })
+                )
+
+            record.account_line_ids = commands
+
 class BillOfEntryAdditionalAccountLine(models.Model):
     _name = "bill.of.entry.additional.account.line"
     _description = "Bill of Entry Additional Account Allocation"
 
-    bill_of_entry_id = fields.Many2one(
-        "bill.of.entry",
+    additional_bill_id = fields.Many2one(
+        "bill.of.entry.additional.bill",
+        string="Additional Bill",
         required=True,
         ondelete="cascade",
     )
 
-    additional_bill_id = fields.Many2one(
-        "bill.of.entry.additional.bill",
-        required=True,
-        ondelete="cascade",
+    bill_of_entry_id = fields.Many2one(
+        "bill.of.entry",
+        string="Bill of Entry",
+        related="additional_bill_id.bill_of_entry_id",
+        store=True,
+        readonly=True,
     )
 
     move_id = fields.Many2one(
