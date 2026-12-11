@@ -1,6 +1,7 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 from markupsafe import Markup, escape
+from odoo.exceptions import UserError
 
 class BillOfEntry(models.Model):
     _name = "bill.of.entry"
@@ -14,11 +15,24 @@ class BillOfEntry(models.Model):
         default="New",
     )
 
+    additional_bill_ids = fields.One2many(
+        "bill.of.entry.additional.bill",
+        "bill_of_entry_id",
+        string="Additional Vendor Bills",
+    )
+    
+    additional_account_line_ids = fields.One2many(
+        "bill.of.entry.additional.account.line",
+        "bill_of_entry_id",
+        string="Account Allocation Details",
+    )
+
     company_id = fields.Many2one(
         "res.company",
         string="Company",
         required=True,
         default=lambda self: self.env.company,
+        index=True,
     )
 
     currency_id = fields.Many2one(
@@ -55,6 +69,12 @@ class BillOfEntry(models.Model):
         readonly=True,
     )
 
+    vendor_bill_line_ids = fields.One2many(
+        "bill.of.entry.vendor.bill.line",
+        "bill_of_entry_id",
+        string="Vendor Bills",
+    )
+
     additional_bill_line_ids = fields.One2many(
         "bill.of.entry.additional.line",
         "bill_of_entry_id",
@@ -74,16 +94,41 @@ class BillOfEntry(models.Model):
         readonly=True,
     )
     
-    @api.depends(
-        "additional_bill_line_ids.account_id",
-        "additional_bill_line_ids.currency_id",
-        "additional_bill_line_ids.allocated_amount",
+    account_wise_allocated_summary = fields.Char(
+        string="Account-wise Allocated Amount",
+        compute="_compute_account_wise_allocated_summary",
     )
-    def _compute_additional_account_summary_html(self):
+
+    
+    @api.depends(
+        "vendor_bill_line_ids.account_id",
+        "vendor_bill_line_ids.total_aed",
+        "additional_account_line_ids.account_id",
+        "additional_account_line_ids.currency_id",
+        "additional_account_line_ids.allocated_amount",
+    )
+    def _compute_account_wise_allocated_summary(self):
         for record in self:
             totals = {}
     
-            for line in record.additional_bill_line_ids:
+            # Vendor Bill tab amounts (company currency)
+            for line in record.vendor_bill_line_ids:
+                if not line.account_id or not record.currency_id:
+                    continue
+    
+                key = (line.account_id.id, record.currency_id.id)
+    
+                if key not in totals:
+                    totals[key] = {
+                        "account": line.account_id.display_name,
+                        "currency": record.currency_id,
+                        "amount": 0.0,
+                    }
+    
+                totals[key]["amount"] += line.total_aed or 0.0
+    
+            # Additional Bill account allocations
+            for line in record.additional_account_line_ids:
                 if not line.account_id or not line.currency_id:
                     continue
     
@@ -96,16 +141,89 @@ class BillOfEntry(models.Model):
                         "amount": 0.0,
                     }
     
-                totals[key]["amount"] += line.allocated_amount
+                totals[key]["amount"] += line.allocated_amount or 0.0
     
-            rows = []
+            summary = []
     
             for item in sorted(
                 totals.values(),
-                key=lambda value: value["account"],
+                key=lambda x: (x["account"], x["currency"].name),
             ):
                 currency = item["currency"]
                 amount = currency.round(item["amount"])
+    
+                formatted_amount = f"{amount:,.2f}"
+    
+                if currency.position == "before":
+                    formatted_amount = f"{currency.symbol} {formatted_amount}"
+                else:
+                    formatted_amount = f"{formatted_amount} {currency.symbol}"
+    
+                summary.append(
+                    f"{item['account']}: {formatted_amount}"
+                )
+    
+            record.account_wise_allocated_summary = (
+                " | ".join(summary) if summary else "No account allocations available."
+            )
+    
+    @api.depends(
+        "vendor_bill_line_ids.account_id",
+        "vendor_bill_line_ids.total_aed",
+        "additional_account_line_ids.account_id",
+        "additional_account_line_ids.currency_id",
+        "additional_account_line_ids.allocated_amount",
+    )
+    def _compute_additional_account_summary_html(self):
+        for record in self:
+            totals = {}
+    
+            # Vendor Bill amounts
+            for line in record.vendor_bill_line_ids:
+                if not line.account_id or not record.currency_id:
+                    continue
+    
+                key = (line.account_id.id, record.currency_id.id)
+    
+                if key not in totals:
+                    totals[key] = {
+                        "account": line.account_id.display_name,
+                        "currency": record.currency_id,
+                        "amount": 0.0,
+                    }
+    
+                totals[key]["amount"] += line.total_aed or 0.0
+    
+            # Additional Bill allocations
+            for line in record.additional_account_line_ids:
+                if not line.account_id or not line.currency_id:
+                    continue
+    
+                key = (line.account_id.id, line.currency_id.id)
+    
+                if key not in totals:
+                    totals[key] = {
+                        "account": line.account_id.display_name,
+                        "currency": line.currency_id,
+                        "amount": 0.0,
+                    }
+    
+                totals[key]["amount"] += line.allocated_amount or 0.0
+    
+            rows = []
+            currency_totals = {}
+    
+            for item in sorted(
+                totals.values(),
+                key=lambda x: (x["account"], x["currency"].name),
+            ):
+                currency = item["currency"]
+                amount = currency.round(item["amount"])
+    
+                currency_totals[currency.id] = (
+                    currency_totals.get(currency.id, 0.0) + amount
+                )
+    
                 formatted_amount = f"{amount:,.2f}"
     
                 if currency.position == "before":
@@ -115,42 +233,195 @@ class BillOfEntry(models.Model):
     
                 rows.append(
                     Markup(
-                        "<tr><td>{}</td><td class='text-end'>{}</td></tr>"
+                        "<tr><td>{}</td><td>{}</td>"
+                        "<td class='text-end'>{}</td></tr>"
                     ).format(
                         escape(item["account"]),
+                        escape(currency.name),
                         escape(formatted_amount),
                     )
                 )
     
+            footer_rows = []
+    
+            for currency_id, total in currency_totals.items():
+                currency = self.env["res.currency"].browse(currency_id)
+                total = currency.round(total)
+    
+                formatted_total = f"{total:,.2f}"
+    
+                if currency.position == "before":
+                    formatted_total = f"{currency.symbol} {formatted_total}"
+                else:
+                    formatted_total = f"{formatted_total} {currency.symbol}"
+    
+                footer_rows.append(
+                    Markup(
+                        "<tr><th colspan='2'>Total ({})</th>"
+                        "<th class='text-end'>{}</th></tr>"
+                    ).format(
+                        escape(currency.name),
+                        escape(formatted_total),
+                    )
+                )
+    
             if rows:
-                record.additional_account_summary_html = Markup(
-                    """
+                record.additional_account_summary_html = Markup("""
                     <table class="table table-sm table-bordered">
                         <thead>
                             <tr>
                                 <th>Account</th>
-                                <th class="text-end">Total Allocated Amount</th>
+                                <th>Currency</th>
+                                <th class="text-end">
+                                    Account-wise Allocated Amount
+                                </th>
                             </tr>
                         </thead>
                         <tbody>{}</tbody>
+                        <tfoot>{}</tfoot>
                     </table>
-                    """
-                ).format(Markup("").join(rows))
+                """).format(
+                    Markup("").join(rows),
+                    Markup("").join(footer_rows),
+                )
             else:
                 record.additional_account_summary_html = Markup(
                     "<p>No account allocations available.</p>"
                 )
+    
     notes = fields.Text(string="Notes")
 
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            if vals.get("name", "New") == "New":
-                vals["name"] = (
-                    self.env["ir.sequence"].next_by_code("bill.of.entry")
-                    or "New"
+    
+            # Determine the company
+            company_id = vals.get("company_id")
+    
+            if not company_id and vals.get("purchase_order_id"):
+                purchase_order = self.env["purchase.order"].browse(
+                    vals["purchase_order_id"]
                 )
-        return super().create(vals_list)
+                company_id = purchase_order.company_id.id
+    
+            if not company_id:
+                company_id = self.env.company.id
+    
+            company = self.env["res.company"].browse(company_id)
+    
+            vals["company_id"] = company.id
+    
+            # Generate company-specific BOE sequence
+            if vals.get("name", "New") == "New":
+                sequence = self.env["ir.sequence"].search([
+                    ("code", "=", "bill.of.entry"),
+                    ("company_id", "=", company.id),
+                ], limit=1)
+    
+                if not sequence:
+                    raise UserError(
+                        "Bill of Entry sequence is not configured for company: %s"
+                        % company.name
+                    )
+    
+                vals["name"] = sequence.with_company(company).next_by_id()
+    
+        records = super().create(vals_list)
+    
+        # Preserve existing vendor bill synchronization
+        records._sync_vendor_bill_lines()
+    
+        return records
+    
+    
+    def write(self, vals):
+        result = super().write(vals)
+    
+        if "purchase_order_id" in vals or "company_id" in vals:
+            self._sync_vendor_bill_lines()
+    
+        return result
+    
+    
+    def _get_vendor_bills(self):
+        self.ensure_one()
+    
+        if not self.purchase_order_id:
+            return self.env["account.move"]
+    
+        return self.env["account.move"].search([
+            ("move_type", "=", "in_invoice"),
+            ("state", "=", "posted"),
+            ("company_id", "=", self.company_id.id),
+            (
+                "invoice_line_ids.purchase_line_id.order_id",
+                "=",
+                self.purchase_order_id.id,
+            ),
+        ])
+    
+    
+    def _get_vendor_bill_currency_rate(self, bill):
+        self.ensure_one()
+    
+        company_currency = self.company_id.currency_id
+        bill_currency = bill.currency_id
+    
+        if company_currency == bill_currency:
+            return 1.0
+    
+        rate_date = bill.invoice_date or bill.date or fields.Date.context_today(self)
+    
+        # Conversion direction: AED to USD.
+        # Example: 1 AED = 0.272109 USD.
+        return self.env["res.currency"]._get_conversion_rate(
+            company_currency,
+            bill_currency,
+            self.company_id,
+            rate_date,
+        )
+    
+    
+    def _sync_vendor_bill_lines(self):
+        Line = self.env["bill.of.entry.vendor.bill.line"]
+    
+        for record in self:
+            bills = record._get_vendor_bills()
+    
+            existing_lines = Line.search([
+                ("bill_of_entry_id", "=", record.id),
+            ])
+    
+            existing_by_bill = {
+                line.move_id.id: line
+                for line in existing_lines
+                if line.move_id
+            }
+    
+            bill_ids = bills.ids
+    
+            # Remove records for bills no longer linked to this PO.
+            obsolete_lines = existing_lines.filtered(
+                lambda line: (
+                    not line.move_id
+                    or line.move_id.id not in bill_ids
+                )
+            )
+            obsolete_lines.unlink()
+    
+            # Create missing vendor bill records.
+            for bill in bills:
+                if bill.id not in existing_by_bill:
+                    Line.create({
+                        "bill_of_entry_id": record.id,
+                        "move_id": bill.id,
+                        "currency_rate": (
+                            record._get_vendor_bill_currency_rate(bill)
+                        ),
+                    })
+    
+    
+    
 
     @api.depends("purchase_order_id")
     def _compute_boe_details(self):
@@ -201,55 +472,9 @@ class BillOfEntry(models.Model):
                 ]
             )
 
-            record.vendor_bill_ids = bills
-
-    account_wise_allocated_summary = fields.Char(
-        string="Account-wise Allocated Amount",
-        compute="_compute_account_wise_allocated_summary",
-    )
+            record.vendor_bill_ids = bills   
     
-    @api.depends(
-        "additional_bill_line_ids.account_id",
-        "additional_bill_line_ids.currency_id",
-        "additional_bill_line_ids.allocated_amount",
-    )
-    def _compute_account_wise_allocated_summary(self):
-        for record in self:
-            totals = {}
-    
-            for line in record.additional_bill_line_ids:
-                if not line.account_id or not line.currency_id:
-                    continue
-    
-                key = (line.account_id.id, line.currency_id.id)
-    
-                if key not in totals:
-                    totals[key] = {
-                        "account": line.account_id.display_name,
-                        "currency": line.currency_id,
-                        "amount": 0.0,
-                    }
-    
-                totals[key]["amount"] += line.allocated_amount
-    
-            summary = []
-    
-            for item in totals.values():
-                currency = item["currency"]
-                amount = currency.round(item["amount"])
-    
-                formatted_amount = f"{amount:,.2f}"
-    
-                if currency.position == "before":
-                    formatted_amount = f"{currency.symbol} {formatted_amount}"
-                else:
-                    formatted_amount = f"{formatted_amount} {currency.symbol}"
-    
-                summary.append(
-                    f"{item['account']}: {formatted_amount}"
-                )
-    
-            record.account_wise_allocated_summary = " | ".join(summary)
+   
 
 
 class BillOfEntryAdditionalLine(models.Model):
@@ -389,6 +614,151 @@ class BillOfEntryAdditionalLine(models.Model):
                     _("Percentage must be between 0 and 100.")
                 )
 
+class BillOfEntryVendorBillLine(models.Model):
+    _name = "bill.of.entry.vendor.bill.line"
+    _description = "Bill of Entry Vendor Bill Details"
+    _order = "id"
+
+    bill_of_entry_id = fields.Many2one(
+        "bill.of.entry",
+        string="Bill of Entry",
+        required=True,
+        ondelete="cascade",
+    )
+
+    company_id = fields.Many2one(
+        related="bill_of_entry_id.company_id",
+        store=True,
+        readonly=True,
+    )
+
+    company_currency_id = fields.Many2one(
+        related="bill_of_entry_id.currency_id",
+        readonly=True,
+    )
+
+    move_id = fields.Many2one(
+        "account.move",
+        string="Vendor Bill",
+        required=True,
+        check_company=True,
+        ondelete="restrict",
+    )
+
+    name = fields.Char(
+        string="Bill Number",
+        related="move_id.name",
+        readonly=True,
+    )
+
+    ref = fields.Char(
+        string="Bill Reference",
+        related="move_id.ref",
+        readonly=True,
+    )
+
+    partner_id = fields.Many2one(
+        "res.partner",
+        string="Supplier",
+        related="move_id.partner_id",
+        readonly=True,
+    )
+
+    invoice_date = fields.Date(
+        string="Invoice Date",
+        related="move_id.invoice_date",
+        readonly=True,
+    )
+
+    currency_id = fields.Many2one(
+        "res.currency",
+        related="move_id.currency_id",
+        readonly=True,
+    )
+
+    account_id = fields.Many2one(
+        "account.account",
+        string="Account",
+        compute="_compute_account_id",
+        store=True,
+        readonly=True,
+    )
+
+    amount_total = fields.Monetary(
+        string="Total Amount",
+        related="move_id.amount_total",
+        currency_field="currency_id",
+        readonly=True,
+        store=True,
+    )
+
+    currency_rate = fields.Float(
+        string="Currency Rate",
+        digits=(16, 6),
+        required=True,
+    )
+
+    total_aed = fields.Monetary(
+        string="Total AED",
+        compute="_compute_total_aed",
+        store=True,
+        currency_field="company_currency_id",
+    )
+
+    @api.depends("move_id.invoice_line_ids.account_id")
+    def _compute_account_id(self):
+        for record in self:
+            account = False
+
+            if record.move_id:
+                product_lines = record.move_id.invoice_line_ids.filtered(
+                    lambda line: (
+                        line.display_type == "product"
+                        and line.account_id
+                    )
+                )
+
+                if product_lines:
+                    account = product_lines[0].account_id
+
+            record.account_id = account
+
+    @api.depends("amount_total", "currency_rate")
+    def _compute_total_aed(self):
+        for record in self:
+            if record.currency_rate:
+                record.total_aed = (
+                    record.amount_total / record.currency_rate
+                )
+            else:
+                record.total_aed = 0.0
+
+    @api.constrains("currency_rate")
+    def _check_currency_rate(self):
+        for record in self:
+            if record.currency_rate <= 0:
+                raise ValidationError(
+                    _("Currency rate must be greater than zero.")
+                )
+
+    @api.constrains("move_id", "bill_of_entry_id")
+    def _check_vendor_bill(self):
+        for record in self:
+            bill = record.move_id
+
+            if not bill:
+                continue
+
+            if bill.move_type != "in_invoice" or bill.state != "posted":
+                raise ValidationError(
+                    _("Only posted vendor bills are allowed.")
+                )
+
+            if bill.company_id != record.bill_of_entry_id.company_id:
+                raise ValidationError(
+                    _("Vendor bill and Bill of Entry must belong to the same company.")
+                )
+
 class BillOfEntryAdditionalSummary(models.Model):
     _name = "bill.of.entry.additional.summary"
     _description = "Bill of Entry Account Summary"
@@ -508,3 +878,180 @@ class BillOfEntryAccountSummary(models.Model):
                     line.currency_id
             )
         """)
+
+class BillOfEntryAdditionalBill(models.Model):
+    _name = "bill.of.entry.additional.bill"
+    _description = "Bill of Entry Additional Vendor Bill"
+
+    bill_of_entry_id = fields.Many2one(
+        "bill.of.entry",
+        required=True,
+        ondelete="cascade",
+    )
+
+    move_id = fields.Many2one(
+        "account.move",
+        string="Vendor Bill",
+        required=True,
+        check_company=True,
+        domain=[
+            ("move_type", "=", "in_invoice"),
+            ("state", "=", "posted"),
+        ],
+    )
+
+    partner_id = fields.Many2one(
+        "res.partner",
+        string="Vendor",
+        related="move_id.partner_id",
+        store=True,
+        readonly=True,
+    )
+
+    company_id = fields.Many2one(
+        related="bill_of_entry_id.company_id",
+        store=True,
+    )
+
+    account_line_ids = fields.One2many(
+        "bill.of.entry.additional.account.line",
+        "additional_bill_id",
+        string="Account Allocations",
+    )
+
+    @api.onchange("move_id")
+    def _onchange_move_id(self):
+        for record in self:
+            record.account_line_ids = [fields.Command.clear()]
+
+            if not record.move_id:
+                continue
+
+            move = record.move_id
+
+            if move.state != "posted" or move.move_type != "in_invoice":
+                record.move_id = False
+                return {
+                    "warning": {
+                        "title": _("Invalid Vendor Bill"),
+                        "message": _("Please select a posted Vendor Bill."),
+                    }
+                }
+
+            account_totals = {}
+
+            for line in move.invoice_line_ids:
+                if line.display_type != "product" or not line.account_id:
+                    continue
+
+                account_id = line.account_id.id
+
+                account_totals[account_id] = (
+                    account_totals.get(account_id, 0.0)
+                    + line.price_subtotal
+                )
+
+            commands = []
+
+            for account_id, subtotal in account_totals.items():
+                commands.append(
+                    fields.Command.create({
+                        "account_id": account_id,
+                        "percentage": 100.0,
+                    })
+                )
+
+            record.account_line_ids = commands
+
+class BillOfEntryAdditionalAccountLine(models.Model):
+    _name = "bill.of.entry.additional.account.line"
+    _description = "Bill of Entry Additional Account Allocation"
+
+    additional_bill_id = fields.Many2one(
+        "bill.of.entry.additional.bill",
+        string="Additional Bill",
+        required=True,
+        ondelete="cascade",
+    )
+
+    bill_of_entry_id = fields.Many2one(
+        "bill.of.entry",
+        string="Bill of Entry",
+        related="additional_bill_id.bill_of_entry_id",
+        store=True,
+        readonly=True,
+    )
+
+    move_id = fields.Many2one(
+        "account.move",
+        string="Vendor Bill",
+        related="additional_bill_id.move_id",
+        store=True,
+    )
+
+    account_id = fields.Many2one(
+        "account.account",
+        string="Account",
+        required=True,
+    )
+
+    currency_id = fields.Many2one(
+        related="move_id.currency_id",
+        store=True,
+    )
+
+    subtotal = fields.Monetary(
+        string="Account Subtotal",
+        currency_field="currency_id",
+        compute="_compute_subtotal",
+        store=True,
+    )
+
+    percentage = fields.Float(
+        string="Percentage",
+        default=100.0,
+    )
+
+    allocated_amount = fields.Monetary(
+        string="Allocated Amount",
+        currency_field="currency_id",
+        compute="_compute_allocated_amount",
+        store=True,
+    )
+
+    @api.depends(
+        "move_id.invoice_line_ids.price_subtotal",
+        "move_id.invoice_line_ids.account_id",
+        "account_id",
+    )
+    def _compute_subtotal(self):
+        for record in self:
+            amount = 0.0
+
+            if record.move_id and record.account_id:
+                lines = record.move_id.invoice_line_ids.filtered(
+                    lambda line: (
+                        line.display_type == "product"
+                        and line.account_id == record.account_id
+                    )
+                )
+                amount = sum(lines.mapped("price_subtotal"))
+
+            record.subtotal = amount
+
+    @api.depends("subtotal", "percentage")
+    def _compute_allocated_amount(self):
+        for record in self:
+            record.allocated_amount = (
+                record.subtotal * record.percentage / 100.0
+            )
+
+    @api.constrains("percentage")
+    def _check_percentage(self):
+        for record in self:
+            if not 0 <= record.percentage <= 100:
+                raise ValidationError(
+                    _("Percentage must be between 0 and 100.")
+                )
+
+

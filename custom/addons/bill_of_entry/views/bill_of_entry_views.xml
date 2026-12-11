@@ -7,11 +7,11 @@
         <field name="model">bill.of.entry</field>
         <field name="arch" type="xml">
             <list>
-                <field name="name"/>
-                <field name="boe_number"/>
-                <field name="boe_date"/>
+                <field name="name" optional="show"/>
                 <field name="purchase_order_id"/>
-                <field name="company_id" groups="base.group_multi_company"/>
+                <field name="boe_number"/>
+                <field name="boe_date"/>                
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
                 <field name="account_wise_allocated_summary"
                        string="Account-wise Allocated Amount"/>
             </list>
@@ -49,15 +49,36 @@
                     <notebook>
 
                         <!-- Vendor Bills -->
-                        <page string="Vendor Bills">
+                        <!-- <page string="Vendor Bills">
                             <field name="vendor_bill_ids" readonly="1">
                                 <list create="0" edit="0" delete="0">
                                     <field name="name" string="Bill Number"/>
                                     <field name="ref" string="Bill Reference"/>
                                     <field name="partner_id" string="Supplier"/>
+                                    <field name="account_id" string="Account" readonly="1"/>
                                     <field name="invoice_date"/>
                                     <field name="amount_total"/>
                                     <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        </page> -->
+                        <page string="Vendor Bills">
+                            <field name="vendor_bill_line_ids">
+                                <list create="0" delete="0" editable="bottom">
+                                    <field name="move_id"
+                                           string="Vendor Bill"
+                                           column_invisible="True"/>
+                                    <field name="name" string="Bill Number" readonly="1"/>
+                                    <field name="ref" string="Bill Reference" readonly="1"/>
+                                    <field name="partner_id" string="Supplier" readonly="1"/>
+                                    <field name="account_id" string="Account" readonly="1"/>
+                                    <field name="invoice_date" readonly="1"/>
+                                    <field name="currency_id" string="Currency" readonly="1"/>
+                                    <field name="amount_total" string="Total Amount" readonly="1"/>
+                                    <field name="currency_rate" string="Currency Rate"/>
+                                    <field name="total_aed" string="Total AED" readonly="1"/>
+                                    <field name="company_currency_id"
+                                           column_invisible="True"/>
                                 </list>
                             </field>
                         </page>
@@ -76,7 +97,7 @@
                         </page> -->
                         
                         <!-- Invoice Line Details -->
-                        <page string="Additional Bill Details">
+                        <!-- <page string="Additional Bill Details">
                             <field name="additional_bill_line_ids">
                                 <list editable="bottom">
                                     <field name="invoice_line_id"
@@ -106,6 +127,59 @@
                                    widget="html"
                                    readonly="1"
                                    nolabel="1"/>
+                        </page> -->
+                        <page string="Additional Bill Details">
+
+                            <separator string="Select Vendor Bills"/>
+                        
+                            <!-- <field name="additional_bill_ids">
+                                <list editable="bottom">
+                                    <field name="move_id"
+                                           string="Vendor Bill"
+                                           options="{'no_create': True}"/>
+                                </list>
+                            </field> -->
+                            <field name="additional_bill_ids">
+                                <list editable="bottom">
+                                    <field name="move_id"/>
+                                    <field name="partner_id" string="Vendor"/>
+                                </list>
+                                <form>
+                                    <group>
+                                        <field name="move_id"/>
+                                    </group>
+                            
+                                    <field name="account_line_ids">
+                                        <list>
+                                            <field name="account_id"/>
+                                            <field name="subtotal" readonly="1"/>
+                                            <field name="percentage"/>
+                                            <field name="allocated_amount" readonly="1"/>
+                                        </list>
+                                    </field>
+                                </form>
+                            </field>
+                        
+                            <separator string="Account-wise Allocation Details"/>
+                        
+                            <field name="additional_account_line_ids">
+                                <list editable="bottom">
+                                    <field name="move_id" readonly="1"/>
+                                    <field name="account_id" readonly="1"/>
+                                    <field name="subtotal" readonly="1"/>
+                                    <field name="percentage"/>
+                                    <field name="allocated_amount" readonly="1"/>
+                                    <field name="currency_id" column_invisible="True"/>
+                                </list>
+                            </field>
+                        
+                            <separator string="Account-wise Allocated Amount"/>
+                        
+                            <field name="additional_account_summary_html"
+                                   widget="html"
+                                   readonly="1"
+                                   nolabel="1"/>
+                        
                         </page>
 
                         <!-- Notes -->
@@ -128,7 +202,7 @@
 
     <!-- Menu -->
     <menuitem id="menu_bill_of_entry_root"
-              name="Import Tracking"
+              name="Bill of Entry"
               sequence="50"
               groups="account.group_account_user"/>
 
