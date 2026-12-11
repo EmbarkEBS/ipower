@@ -1,6 +1,7 @@
 from odoo import api, fields, models, _
 from odoo.exceptions import ValidationError
 from markupsafe import Markup, escape
+from odoo.exceptions import UserError
 
 class BillOfEntry(models.Model):
     _name = "bill.of.entry"
@@ -293,14 +294,43 @@ class BillOfEntry(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            if vals.get("name", "New") == "New":
-                vals["name"] = (
-                    self.env["ir.sequence"].next_by_code("bill.of.entry")
-                    or "New"
+    
+            # Determine the company
+            company_id = vals.get("company_id")
+    
+            if not company_id and vals.get("purchase_order_id"):
+                purchase_order = self.env["purchase.order"].browse(
+                    vals["purchase_order_id"]
                 )
+                company_id = purchase_order.company_id.id
+    
+            if not company_id:
+                company_id = self.env.company.id
+    
+            company = self.env["res.company"].browse(company_id)
+    
+            vals["company_id"] = company.id
+    
+            # Generate company-specific BOE sequence
+            if vals.get("name", "New") == "New":
+                sequence = self.env["ir.sequence"].search([
+                    ("code", "=", "bill.of.entry"),
+                    ("company_id", "=", company.id),
+                ], limit=1)
+    
+                if not sequence:
+                    raise UserError(
+                        "Bill of Entry sequence is not configured for company: %s"
+                        % company.name
+                    )
+    
+                vals["name"] = sequence.with_company(company).next_by_id()
     
         records = super().create(vals_list)
+    
+        # Preserve existing vendor bill synchronization
         records._sync_vendor_bill_lines()
+    
         return records
     
     
