@@ -162,7 +162,7 @@ class BillOfEntry(models.Model):
                 )
     
             record.account_wise_allocated_summary = (
-                "\n".join(summary) if summary else "No account allocations available."
+                "|".join(summary) if summary else "No account allocations available."
             )
     
     @api.depends(
