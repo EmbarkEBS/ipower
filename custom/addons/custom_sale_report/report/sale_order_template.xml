@@ -553,7 +553,7 @@ td, th {
                     margin-bottom:6px;
                     font-size:15px;
                     line-height:1.5;
-                    width:100%;
+                    width:100%;text-align: justify;
                 ">
 
                     <!-- For down payment use line.name -->
