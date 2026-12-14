@@ -163,7 +163,7 @@
                             <separator string="Account-wise Allocation Details"/>
                         
                             <field name="additional_account_line_ids">
-                                <list editable="bottom">
+                                <list create="0" editable="bottom">
                                     <field name="move_id" readonly="1"/>
                                     <field name="account_id" readonly="1"/>
                                     <field name="subtotal" readonly="1"/>
