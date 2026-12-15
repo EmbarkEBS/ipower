@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Product templates are visible only when at least one assigned company
+         is active in the user's multi-company selector. -->
+    <record id="rule_product_template_assigned_companies" model="ir.rule">
+        <field name="name">Product Template: assigned companies</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('company_ids', 'in', company_ids), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <!-- Variants inherit the company assignment from their product template. -->
+    <record id="rule_product_product_assigned_companies" model="ir.rule">
+        <field name="name">Product Variant: assigned companies</field>
+        <field name="model_id" ref="product.model_product_product"/>
+        <field name="global" eval="True"/>
+        <field name="domain_force">['|', ('product_tmpl_id.company_ids', 'in', company_ids), ('product_tmpl_id.company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>
