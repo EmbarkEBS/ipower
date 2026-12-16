@@ -7,6 +7,7 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='company_id']" position="replace">
                 <field name="company_ids"
+                       string="Company"
                        widget="many2many_tags"
                        options="{'no_create': True}"
                        groups="base.group_multi_company"/>
