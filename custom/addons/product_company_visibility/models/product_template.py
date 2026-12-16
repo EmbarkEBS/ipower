@@ -12,7 +12,6 @@ class ProductTemplate(models.Model):
         string="Company Visibility",
         help=(
             "Select the companies that can access this product. "
-            "When empty, the standard Odoo company restriction applies."
+            "When empty, standard Odoo company restrictions apply."
         ),
-        check_company=True,
     )
