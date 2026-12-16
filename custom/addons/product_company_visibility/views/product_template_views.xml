@@ -1,3 +1,4 @@
+
 <?xml version="1.0" encoding="UTF-8"?>
 <odoo>
 
@@ -15,7 +16,7 @@
 
         <field name="arch" type="xml">
 
-            <xpath expr="//field[@name='company_id']"
+            <xpath expr="//page[@name='general_information']//field[@name='company_id']"
                    position="after">
 
                 <field name="company_ids"
