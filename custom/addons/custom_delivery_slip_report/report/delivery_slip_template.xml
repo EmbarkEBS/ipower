@@ -578,7 +578,7 @@ td, th {
                                         ">
 
                                             <div style="
-                                                font-weight:bold;
+                                                
                                                 margin-bottom:6px;
                                                 font-size:15px;
                                                 line-height:1.5;
@@ -615,7 +615,8 @@ td, th {
     <tr>
         <td></td>
            <td  colspan="4" style="
-                                          font-weight:bold;
+                                           font-weight: bold;
+  font-style: italic;
                                           font-size:13px;
                                                     margin-bottom:6px;
                                         ">

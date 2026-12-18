@@ -604,7 +604,8 @@ td, th {
 
             <tr>
                 <td></td>
-                <td colspan="4" style="font-size:13px;">
+                <td colspan="4" style="font-size:13px;   font-weight: bold;
+  font-style: italic;">
 
                     <div style="margin-top:8px;">
 
