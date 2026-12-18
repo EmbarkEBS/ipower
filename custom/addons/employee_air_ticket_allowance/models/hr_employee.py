@@ -9,4 +9,5 @@ class HrEmployee(models.Model):
         default=0.0,
         digits=(16, 2),
         help="Monthly Air Ticket Allowance amount for this employee.",
+        groups="hr.group_hr_user",
     )
