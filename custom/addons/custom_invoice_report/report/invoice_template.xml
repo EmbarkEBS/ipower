@@ -559,7 +559,7 @@ td, th {
                     word-break:break-word;
                 ">
                     <div style="
-                        font-weight:bold;
+                        
                         margin-bottom:6px;
                         font-size:15px;
                         line-height:1.5;text-align: justify;
@@ -622,7 +622,7 @@ td, th {
 
                 <td colspan="5"
                     style="
-                        font-weight:bold;
+                        font-weight:bold;font-style: italic;
                         font-size:13px;
                     ">
 
@@ -660,7 +660,7 @@ td, th {
 
             </tr>-->
 
-            <!-- DESCRIPTION -->
+            <!-- DESCRIPTION 
          <t t-if="line.product_id.description and line.product_id.description.strip()">  <tr >
 
                 <td style="border-bottom:1px solid #d9d9d9;"></td>
@@ -681,8 +681,11 @@ td, th {
                 </td>
 
             </tr>
-            </t>
-
+            </t>-->
+   <tr> 
+<td style="border-bottom:1px solid #d9d9d9;"></td>
+<td colspan="4" style="border-bottom:1px solid #d9d9d9;"></td>
+</tr>
             <t t-set="sn" t-value="sn + 1"/>
 
         </t>
