@@ -549,7 +549,7 @@ td, th {
                 word-break:break-word;
             ">
                 <div style="
-                    font-weight:bold;
+                    
                     margin-bottom:6px;
                     font-size:15px;
                     line-height:1.5;
@@ -611,7 +611,7 @@ td, th {
 
                         <t t-if="line.product_id.type != 'service' and line.x_studio_related_field_8b0_1jmkth7qs">
 
-                            <span style="font-weight:bold;">
+                            <span style="font-weight:bold;font-style: italic;">
                                 Ordering Code:
                             </span>
 
@@ -650,7 +650,7 @@ td, th {
             <tr>
     <td style="border-bottom:1px solid #d9d9d9;"></td>
 
-    <td colspan="4"
+   <!-- <td colspan="4"
         style="
             border-bottom:1px solid #d9d9d9;
             padding-bottom:15px;
@@ -659,7 +659,7 @@ td, th {
             line-height:1.7;
         ">
         <span t-esc="line.product_id.description or ''"/>
-    </td>
+    </td>-->
 </tr>
 
         </t>
