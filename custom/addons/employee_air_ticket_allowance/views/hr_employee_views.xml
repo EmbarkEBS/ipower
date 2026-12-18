@@ -12,7 +12,7 @@
             <xpath expr="//page[@name='payroll_information']/group[@name='payroll_group']"
                    position="inside">
 
-                <group string="Air Ticket Allowance">
+                <group string="Air Ticket Allowance" groups="hr.group_hr_user">                    
                     <field name="air_ticket_allowance"/>
                 </group>
 
