@@ -9,9 +9,9 @@
                 <field name="product_name" string="Product"/>
                 <field name="default_code"/>
                 <field name="company_id"/>
-                <field name="old_cost" sum="Previous Cost"/>
-                <field name="new_cost" sum="New Cost"/>
-                <field name="difference" sum="Net Difference"/>
+                <field name="old_cost"/>
+                <field name="new_cost"/>
+                <field name="difference"/>
                 <field name="change_type" optional="show"/>
                 <field name="changed_by"/>
                 <field name="currency_id" column_invisible="1"/>
