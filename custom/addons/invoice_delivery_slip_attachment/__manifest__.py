@@ -1,9 +1,9 @@
 {
     "name": "Invoice Delivery Slip Attachments",
-    "version": "19.0.1.1.0",
+    "version": "19.0.1.0.0",
     "category": "Accounting",
     "summary": "Attach related completed delivery slip PDFs to customer invoice emails",
-    "author": "Embark Interactive PVT LTD",
+    "author": "Custom",
     "license": "LGPL-3",
     "depends": [
         "account",
@@ -12,6 +12,5 @@
     ],
     "data": [],
     "installable": True,
-    "application": False,
-    
+    "application": False,    
 }
