@@ -125,7 +125,7 @@ class AccountMoveSend(models.AbstractModel):
 
                     if float_is_zero(
                         qty_to_allocate,
-                        precision_rounding=sale_line.product_uom.rounding,
+                        precision_rounding=sale_line.product_uom_id.rounding,
                     ):
                         break
 
