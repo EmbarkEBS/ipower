@@ -8,6 +8,7 @@
     "depends": ["product", "stock", "mail"],
     "data": [
         "security/ir.model.access.csv",
+        "security/ir_rule.xml",
         "views/product_cost_price_history_views.xml",
         "views/product_template_views.xml",
     ],
