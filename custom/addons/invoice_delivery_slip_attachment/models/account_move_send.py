@@ -59,7 +59,7 @@ class AccountMoveSend(models.AbstractModel):
                 remaining_by_move[stock_move.id] = (
                     stock_move.product_uom._compute_quantity(
                         stock_move.quantity,
-                        sale_line.product_uom,
+                        sale_line.product_uom_id,
                         round=False,
                     )
                 )
@@ -88,7 +88,7 @@ class AccountMoveSend(models.AbstractModel):
                 invoice_qty = (
                     invoice_line.product_uom_id._compute_quantity(
                         invoice_line.quantity,
-                        sale_line.product_uom,
+                        sale_line.product_uom_id,
                         round=False,
                     )
                 )
@@ -103,7 +103,7 @@ class AccountMoveSend(models.AbstractModel):
 
                     if float_is_zero(
                         remaining_qty,
-                        precision_rounding=sale_line.product_uom.rounding,
+                        precision_rounding=sale_line.product_uom_id.rounding,
                     ):
                         continue
 
