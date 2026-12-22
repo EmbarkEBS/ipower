@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_annual_leave_config,annual.leave.config,model_annual_leave_config,hr_holidays.group_hr_holidays_user,1,1,1,0
+access_annual_leave_cycle,annual.leave.cycle,model_annual_leave_cycle,hr_holidays.group_hr_holidays_user,1,1,1,0
+access_annual_leave_settlement,annual.leave.settlement,model_annual_leave_settlement,hr_holidays.group_hr_holidays_user,1,1,1,0

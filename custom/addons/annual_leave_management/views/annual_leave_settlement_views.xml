@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_annual_leave_settlement_list"
+            model="ir.ui.view">
+
+        <field name="name">annual.leave.settlement.list</field>
+        <field name="model">annual.leave.settlement</field>
+
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="company_id"/>
+                <field name="settlement_date"/>
+                <field name="country_policy"/>
+                <field name="closing_leave_days"/>
+                <field name="settlement_type"/>
+                <field name="settlement_amount"/>
+                <field name="state"/>
+            </list>
+        </field>
+
+    </record>
+
+    <record id="view_annual_leave_settlement_form"
+            model="ir.ui.view">
+
+        <field name="name">annual.leave.settlement.form</field>
+        <field name="model">annual.leave.settlement</field>
+
+        <field name="arch" type="xml">
+            <form>
+
+                <header>
+                    <button name="action_approve"
+                            type="object"
+                            string="Approve"
+                            class="btn-primary"
+                            invisible="state != 'draft'"/>
+
+                    <button name="action_cancel"
+                            type="object"
+                            string="Cancel"
+                            invisible="state == 'cancelled'"/>
+
+                    <field name="state" widget="statusbar"/>
+                </header>
+
+                <sheet>
+
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="employee_id"/>
+                            <field name="company_id"/>
+                            <field name="config_id"/>
+                            <field name="country_policy"/>
+                        </group>
+
+                        <group>
+                            <field name="settlement_date"/>
+                            <field name="currency_id"/>
+                            <field name="basic_wage"/>
+                        </group>
+                    </group>
+
+                    <group string="Settlement Calculation">
+                        <field name="closing_leave_days"/>
+                        <field name="daily_wage"/>
+                        <field name="settlement_type"/>
+                        <field name="settlement_amount"/>
+                    </group>
+
+                </sheet>
+
+            </form>
+        </field>
+
+    </record>
+
+    <record id="action_annual_leave_settlement"
+            model="ir.actions.act_window">
+
+        <field name="name">Final Settlement</field>
+        <field name="res_model">annual.leave.settlement</field>
+        <field name="view_mode">list,form</field>
+
+    </record>
+
+</odoo>

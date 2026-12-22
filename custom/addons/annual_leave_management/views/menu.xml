@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <menuitem
+        id="menu_annual_leave_root"
+        name="Annual Leave Management"
+        parent="hr_holidays.menu_hr_holidays_root"
+        sequence="80"
+        groups="hr_holidays.group_hr_holidays_user"
+    />
+
+    <menuitem
+        id="menu_annual_leave_config"
+        name="Configuration"
+        parent="menu_annual_leave_root"
+        action="action_annual_leave_config"
+        sequence="10"
+        groups="hr_holidays.group_hr_holidays_user"
+    />
+
+    <menuitem
+        id="menu_annual_leave_cycle"
+        name="Annual Leave Ledger"
+        parent="menu_annual_leave_root"
+        action="action_annual_leave_cycle"
+        sequence="20"
+        groups="hr_holidays.group_hr_holidays_user"
+    />
+
+    <menuitem
+        id="menu_annual_leave_settlement"
+        name="Final Settlement"
+        parent="menu_annual_leave_root"
+        action="action_annual_leave_settlement"
+        sequence="30"
+        groups="hr_holidays.group_hr_holidays_user"
+    />
+
+</odoo>

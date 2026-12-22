@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_employee_form_annual_leave"
+            model="ir.ui.view">
+
+        <field name="name">
+            hr.employee.form.annual.leave
+        </field>
+
+        <field name="model">hr.employee</field>
+
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+
+        <field name="arch" type="xml">
+
+            <xpath expr="//notebook" position="inside">
+
+                <page string="Annual Leave History"
+                      name="annual_leave_history">
+
+                    <field name="annual_leave_cycle_ids"
+                           readonly="1">
+
+                        <list>
+                            <field name="year"/>
+                            <field name="entitlement_days"/>
+                            <field name="carry_forward_days"/>
+                            <field name="negative_adjustment_days"/>
+                            <field name="approved_leave_days"/>
+                            <field name="closing_balance"/>
+                            <field name="state"/>
+                        </list>
+
+                    </field>
+
+                </page>
+
+            </xpath>
+
+        </field>
+
+    </record>
+
+</odoo>

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_annual_leave_config_list"
+            model="ir.ui.view">
+
+        <field name="name">annual.leave.config.list</field>
+        <field name="model">annual.leave.config</field>
+
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="company_id"/>
+                <field name="country_policy"/>
+                <field name="leave_type_id"/>
+                <field name="annual_days"/>
+                <field name="carry_forward"/>
+                <field name="negative_balance_enabled"/>
+                <field name="active"/>
+            </list>
+        </field>
+
+    </record>
+
+    <record id="view_annual_leave_config_form"
+            model="ir.ui.view">
+
+        <field name="name">annual.leave.config.form</field>
+        <field name="model">annual.leave.config</field>
+
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="company_id"/>
+                            <field name="country_policy"/>
+                            <field name="leave_type_id"/>
+                            <field name="annual_days"/>
+                        </group>
+
+                        <group>
+                            <field name="calendar_day_counting"/>
+                            <field name="rounding_method"/>
+                            <field name="carry_forward"/>
+                            <field name="carry_forward_expiry"/>
+                        </group>
+                    </group>
+
+                    <group string="Negative Leave">
+                        <field name="negative_balance_enabled"/>
+                        <field name="max_negative_days"/>
+                    </group>
+
+                    <group string="Final Settlement">
+                        <field name="settlement_daily_divisor"/>
+                    </group>
+
+                </sheet>
+            </form>
+        </field>
+
+    </record>
+
+    <record id="action_annual_leave_config"
+            model="ir.actions.act_window">
+
+        <field name="name">Annual Leave Configuration</field>
+        <field name="res_model">annual.leave.config</field>
+        <field name="view_mode">list,form</field>
+
+    </record>
+
+</odoo>
