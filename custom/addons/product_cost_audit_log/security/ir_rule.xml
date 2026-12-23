@@ -1,0 +1,22 @@
+<odoo>
+
+    <record id="rule_product_cost_history_multi_company"
+            model="ir.rule">
+
+        <field name="name">
+            Product Cost History Multi Company
+        </field>
+
+        <field name="model_id"
+               ref="model_product_cost_price_history"/>
+
+        <field name="global" eval="True"/>
+
+        <field name="domain_force">
+            [('company_id', 'in', company_ids)]
+        </field>
+
+    </record>
+
+</odoo>
+
