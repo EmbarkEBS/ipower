@@ -7,11 +7,9 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='holiday_status_id']" position="before">
                 <field name="is_time_off_officer" invisible="1"/>
-                <field name="allowed_holiday_status_ids" invisible="1"/>
             </xpath>
             <xpath expr="//field[@name='holiday_status_id']" position="attributes">
                 <attribute name="invisible">id and not is_time_off_officer</attribute>
-                <attribute name="domain">[('id', 'in', allowed_holiday_status_ids)]</attribute>
             </xpath>
             <xpath expr="//field[@name='holiday_status_id']" position="after">
                 <field name="employee_display_type_id"
@@ -30,11 +28,9 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='holiday_status_id']" position="before">
                 <field name="is_time_off_officer" invisible="1"/>
-                <field name="allowed_holiday_status_ids" invisible="1"/>
             </xpath>
             <xpath expr="//field[@name='holiday_status_id']" position="attributes">
                 <attribute name="invisible">id and not is_time_off_officer</attribute>
-                <attribute name="domain">[('id', 'in', allowed_holiday_status_ids)]</attribute>
             </xpath>
             <xpath expr="//field[@name='holiday_status_id']" position="after">
                 <field name="employee_display_type_id"
@@ -44,7 +40,6 @@
             </xpath>
         </field>
     </record>
-
     <!-- Employee "My Time Off" list view -->
     <record id="hr_leave_view_tree_my_privacy_mask" model="ir.ui.view">
         <field name="name">hr.leave.view.tree.my.privacy.mask</field>
