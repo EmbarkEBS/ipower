@@ -12,7 +12,8 @@
             <xpath expr="//page[@name='payroll_information']/group[@name='payroll_group']"
                    position="inside">
 
-                <group string="Air Ticket Allowance">
+                <group string="Air Ticket Allowance"
+                       groups="hr_payroll.group_hr_payroll_user">
                     <field name="air_ticket_allowance"/>
                 </group>
 
@@ -21,3 +22,26 @@
         </field>
     </record>
 </odoo>
+<!-- <?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_employee_form_air_ticket_allowance"
+            model="ir.ui.view">
+
+        <field name="name">hr.employee.form.air.ticket.allowance</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+
+        <field name="arch" type="xml">
+
+            <xpath expr="//page[@name='payroll_information']/group[@name='payroll_group']"
+                   position="inside">
+
+                <group string="Air Ticket Allowance">
+                    <field name="air_ticket_allowance"/>
+                </group>
+
+            </xpath>
+
+        </field>
+    </record>
+</odoo> -->
