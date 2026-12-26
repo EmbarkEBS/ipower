@@ -1,6 +1,6 @@
 from odoo import api, fields, models
 
-LEAVE_REQUEST_TYPE_ID = 77
+LEAVE_REQUEST_TYPE_ID = 75
 
 
 class HrLeave(models.Model):
