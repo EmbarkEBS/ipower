@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+
+    <record id="hr_salary_rule_housing_allowance" model="hr.salary.rule">
+        <field name="name">Housing Allowance</field>
+        <field name="code">HRA</field>
+        <field name="sequence">11</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="struct_id" ref="hr_payroll.structure_002"/>
+        <field name="appears_on_payslip" eval="True"/>
+        <field name="condition_select">python</field>
+        <field name="condition_python">src = payslip.version_id or employee.version_id or employee
+result = bool(src.housing_allowance)</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">src = payslip.version_id or employee.version_id or employee
+result = src.housing_allowance or 0.0</field>
+    </record>
+
+    <record id="hr_salary_rule_travel_allowance" model="hr.salary.rule">
+        <field name="name">Travel Allowance</field>
+        <field name="code">TRA</field>
+        <field name="sequence">12</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="struct_id" ref="hr_payroll.structure_002"/>
+        <field name="appears_on_payslip" eval="True"/>
+        <field name="condition_select">python</field>
+        <field name="condition_python">src = payslip.version_id or employee.version_id or employee
+result = bool(src.travel_allowance)</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">src = payslip.version_id or employee.version_id or employee
+result = src.travel_allowance or 0.0</field>
+    </record>
+
+    <record id="hr_salary_rule_food_allowance" model="hr.salary.rule">
+        <field name="name">Food Allowance</field>
+        <field name="code">FOOD</field>
+        <field name="sequence">13</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="struct_id" ref="hr_payroll.structure_002"/>
+        <field name="appears_on_payslip" eval="True"/>
+        <field name="condition_select">python</field>
+        <field name="condition_python">src = payslip.version_id or employee.version_id or employee
+result = bool(src.food_allowance)</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">src = payslip.version_id or employee.version_id or employee
+result = src.food_allowance or 0.0</field>
+    </record>
+
+    <record id="hr_salary_rule_site_allowance" model="hr.salary.rule">
+        <field name="name">Site Allowance</field>
+        <field name="code">SITE_ALW</field>
+        <field name="sequence">14</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="struct_id" ref="hr_payroll.structure_002"/>
+        <field name="appears_on_payslip" eval="True"/>
+        <field name="condition_select">python</field>
+        <field name="condition_python">src = payslip.version_id or employee.version_id or employee
+result = bool(src.site_allowance)</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">src = payslip.version_id or employee.version_id or employee
+result = src.site_allowance or 0.0</field>
+    </record>
+
+    <record id="hr_salary_rule_other_allowance" model="hr.salary.rule">
+        <field name="name">Other Allowance</field>
+        <field name="code">OTH_ALW</field>
+        <field name="sequence">15</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="struct_id" ref="hr_payroll.structure_002"/>
+        <field name="appears_on_payslip" eval="True"/>
+        <field name="condition_select">python</field>
+        <field name="condition_python">src = payslip.version_id or employee.version_id or employee
+result = bool(src.other_allowance)</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">src = payslip.version_id or employee.version_id or employee
+result = src.other_allowance or 0.0</field>
+    </record>
+
+    <record id="hr_salary_rule_additional_allowance" model="hr.salary.rule">
+        <field name="name">Additional Allowance</field>
+        <field name="code">ADD_ALW</field>
+        <field name="sequence">16</field>
+        <field name="category_id" ref="hr_payroll.ALW"/>
+        <field name="struct_id" ref="hr_payroll.structure_002"/>
+        <field name="appears_on_payslip" eval="True"/>
+        <field name="condition_select">python</field>
+        <field name="condition_python">src = payslip.version_id or employee.version_id or employee
+result = bool(src.additional_allowance)</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">src = payslip.version_id or employee.version_id or employee
+result = src.additional_allowance or 0.0</field>
+    </record>
+
+    <record id="hr_salary_rule_other_deduction" model="hr.salary.rule">
+        <field name="name">Other Deduction</field>
+        <field name="code">OTH_DED</field>
+        <field name="sequence">60</field>
+        <field name="category_id" ref="hr_payroll.DED"/>
+        <field name="struct_id" ref="hr_payroll.structure_002"/>
+        <field name="appears_on_payslip" eval="True"/>
+        <field name="condition_select">python</field>
+        <field name="condition_python">src = payslip.version_id or employee.version_id or employee
+result = bool(src.other_deduction)</field>
+        <field name="amount_select">code</field>
+        <field name="amount_python_compute">src = payslip.version_id or employee.version_id or employee
+result = -(src.other_deduction or 0.0)</field>
+    </record>
+
+</odoo>

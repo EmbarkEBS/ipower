@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_hr_leave_allocation_form_fmtc" model="ir.ui.view">
+        <field name="name">hr.leave.allocation.form.fmtc</field>
+        <field name="model">hr.leave.allocation</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_allocation_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="inside">
+                <group string="FMTC Annual Leave Tracking">
+                    <group>
+                        <field name="leave_grant_year"/>
+                        <field name="carryover_expiry_date"/>
+                    </group>
+                    <group>
+                        <field name="borrowed_from_next_year" readonly="1"/>
+                        <field name="net_remaining_days" readonly="1"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_hr_leave_allocation_tree_fmtc" model="ir.ui.view">
+        <field name="name">hr.leave.allocation.list.fmtc</field>
+        <field name="model">hr.leave.allocation</field>
+        <field name="inherit_id" ref="hr_holidays.hr_leave_allocation_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="leave_grant_year" optional="show"/>
+                <field name="carryover_expiry_date" optional="show"/>
+                <field name="borrowed_from_next_year" optional="show"/>
+                <field name="net_remaining_days" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

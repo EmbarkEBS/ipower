@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_allowances" model="ir.ui.view">
+        <field name="name">hr.employee.form.allowances</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='wage']/.." position="after">
+                <field name="is_fmtc_oman_company" invisible="1"/>
+                <field name="housing_allowance" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="not is_fmtc_oman_company"/>
+                <field name="travel_allowance" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="not is_fmtc_oman_company"/>
+                <field name="food_allowance" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="not is_fmtc_oman_company"/>
+                <field name="site_allowance" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="not is_fmtc_oman_company"/>
+                <field name="other_allowance" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="not is_fmtc_oman_company"/>
+                <field name="additional_allowance" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="not is_fmtc_oman_company"/>
+                <field name="other_deduction" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="not is_fmtc_oman_company"/>
+                <field name="other_deduction_reason" placeholder="Reason for deduction (e.g., damaged tool, uniform, advance)..." invisible="not is_fmtc_oman_company"/>
+                <field name="total_allowances" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="not is_fmtc_oman_company"/>
+                <field name="total_package" widget="monetary" options="{'currency_field': 'currency_id'}" invisible="not is_fmtc_oman_company"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

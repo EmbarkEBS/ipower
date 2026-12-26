@@ -15,8 +15,70 @@ class HrLeaveAllocation(models.Model):
         index=True,
         help="Date after which any unused days from this grant year expire (end of the following year).",
     )
+    borrowed_from_next_year = fields.Float(
+        string="Borrowed from Prior Year (Days)",
+        compute="_compute_borrowed_from_next_year",
+        store=True,
+        help="Days borrowed ahead against this allocation year from prior-year excess leave requests.",
+    )
+    net_remaining_days = fields.Float(
+        string="Net Pending Balance (Days)",
+        compute="_compute_net_remaining_days",
+        help="Net available days for this allocation year after subtracting borrowed days and leaves taken.",
+    )
 
-    @api.depends("employee_id", "holiday_status_id", "number_of_days", "date_from", "date_to", "state")
+    @api.depends(
+        "employee_id",
+        "holiday_status_id",
+        "leave_grant_year",
+        "number_of_days",
+        "state",
+    )
+    def _compute_borrowed_from_next_year(self):
+        for alloc in self:
+            if (
+                not alloc.holiday_status_id
+                or not alloc.holiday_status_id.is_calendar_day_leave
+                or not alloc.employee_id
+                or not alloc.leave_grant_year
+            ):
+                alloc.borrowed_from_next_year = 0.0
+                continue
+
+            prior_year_end = date(alloc.leave_grant_year - 1, 12, 31)
+            prior_allocs = self.search(
+                [
+                    ("employee_id", "=", alloc.employee_id.id),
+                    ("holiday_status_id", "=", alloc.holiday_status_id.id),
+                    ("state", "=", "validate"),
+                    ("date_from", "<=", prior_year_end),
+                ]
+            )
+            prior_active = prior_allocs.filtered(
+                lambda a: (not a.date_to or prior_year_end <= a.date_to)
+                and (not a.carryover_expiry_date or prior_year_end <= a.carryover_expiry_date)
+            )
+            prior_cap = sum(prior_active.mapped("number_of_days"))
+            prior_leaves = self.env["hr.leave"].search(
+                [
+                    ("employee_id", "=", alloc.employee_id.id),
+                    ("holiday_status_id", "=", alloc.holiday_status_id.id),
+                    ("state", "in", ("confirm", "validate1", "validate")),
+                    ("request_date_from", "<=", prior_year_end),
+                ]
+            )
+            prior_used = sum(prior_leaves.mapped("number_of_days"))
+            alloc.borrowed_from_next_year = round(max(prior_used - prior_cap, 0.0), 2)
+
+    @api.depends(
+        "employee_id",
+        "holiday_status_id",
+        "number_of_days",
+        "date_from",
+        "date_to",
+        "state",
+        "borrowed_from_next_year",
+    )
     def _compute_leaves(self):
         calendar_allocs = self.filtered(
             lambda a: a.holiday_status_id and a.holiday_status_id.is_calendar_day_leave
@@ -57,17 +119,22 @@ class HrLeaveAllocation(models.Model):
 
             for alloc in all_emp_allocs:
                 cap = float(alloc.number_of_days or 0.0)
-                taken_approved = min(cap, approved_pool)
-                approved_pool -= taken_approved
+                borrowed = float(alloc.borrowed_from_next_year or 0.0)
+                effective_cap = max(cap - borrowed, 0.0)
 
-                taken_virtual = min(cap, virtual_pool)
-                virtual_pool -= taken_virtual
+                taken_approved = min(effective_cap, approved_pool) + min(borrowed, approved_pool)
+                approved_pool = max(approved_pool - (effective_cap + borrowed), 0.0)
+
+                taken_virtual = min(effective_cap, virtual_pool) + min(borrowed, virtual_pool)
+                virtual_pool = max(virtual_pool - (effective_cap + borrowed), 0.0)
 
                 if alloc in alloc_group:
                     alloc.leaves_taken = round(taken_approved, 2)
                     alloc.max_leaves = round(cap, 2)
                     if "virtual_remaining_leaves" in alloc._fields:
-                        alloc.virtual_remaining_leaves = round(max(cap - taken_virtual, 0.0), 2)
+                        alloc.virtual_remaining_leaves = round(
+                            max(cap - borrowed - taken_virtual, -borrowed), 2
+                        )
 
             for alloc in alloc_group - all_emp_allocs:
                 alloc.leaves_taken = 0.0
@@ -75,9 +142,16 @@ class HrLeaveAllocation(models.Model):
                 if "virtual_remaining_leaves" in alloc._fields:
                     alloc.virtual_remaining_leaves = alloc.max_leaves
 
+    @api.depends("number_of_days", "borrowed_from_next_year", "leaves_taken")
+    def _compute_net_remaining_days(self):
+        for alloc in self:
+            gross = float(alloc.number_of_days or 0.0)
+            borrowed = float(alloc.borrowed_from_next_year or 0.0)
+            taken = float(alloc.leaves_taken or 0.0)
+            alloc.net_remaining_days = round(gross - borrowed - taken, 2)
+
     @staticmethod
     def _get_employee_join_date(emp):
-        """Resolve the employee's joining date from available Odoo HR/contract fields."""
         for field_name in (
             "first_contract_date",
             "date_start",
@@ -105,7 +179,6 @@ class HrLeaveAllocation(models.Model):
 
     @api.model
     def _expire_old_carryover_allocations(self, as_of_date):
-        """Zero out remaining days on allocations whose carryover window ended before `as_of_date`."""
         expired_allocs = self.search(
             [
                 ("holiday_status_id.is_calendar_day_leave", "=", True),
@@ -120,12 +193,6 @@ class HrLeaveAllocation(models.Model):
 
     @api.model
     def _cron_grant_start_of_year_annual_leave(self, target_date=None):
-        """Create/backfill per-employee annual leave allocations from each employee's
-        joining date through `run_date`'s year:
-        - Each active year gets `annual_leave_days` (default 30), pro-rated by (remaining_days / days_in_year)
-          in the employee's joining calendar year (30/365 rule).
-        - Each grant is valid through Dec 31 of `year + 1` (1-year carryforward) and expires after that.
-        """
         run_date = target_date or fields.Date.context_today(self)
         current_year = run_date.year
 
@@ -141,6 +208,8 @@ class HrLeaveAllocation(models.Model):
         for leave_type in leave_types:
             base_days = leave_type.annual_leave_days or 30.0
             for emp in employees:
+                if leave_type.company_id and emp.company_id != leave_type.company_id:
+                    continue
                 join_date = self._get_employee_join_date(emp)
                 if not join_date or join_date > run_date:
                     continue
@@ -174,18 +243,22 @@ class HrLeaveAllocation(models.Model):
                     if days_to_grant <= 0.0:
                         continue
 
-                    alloc = self.create(
-                        {
-                            "name": f"{leave_type.name} {year} - {emp.name}",
-                            "employee_id": emp.id,
-                            "holiday_status_id": leave_type.id,
-                            "allocation_type": "regular",
-                            "number_of_days": days_to_grant,
-                            "date_from": effective_start,
-                            "date_to": next_year_end,
-                            "leave_grant_year": year,
-                            "carryover_expiry_date": next_year_end,
-                        }
-                    )
+                    alloc_vals = {
+                        "name": f"{leave_type.name} {year} - {emp.name}",
+                        "employee_id": emp.id,
+                        "holiday_status_id": leave_type.id,
+                        "allocation_type": "regular",
+                        "number_of_days": days_to_grant,
+                        "date_from": effective_start,
+                        "date_to": next_year_end,
+                        "leave_grant_year": year,
+                        "carryover_expiry_date": next_year_end,
+                    }
+                    if "company_id" in self._fields:
+                        alloc_vals["company_id"] = (
+                            leave_type.company_id.id or emp.company_id.id
+                        )
+
+                    alloc = self.create(alloc_vals)
                     if hasattr(alloc, "action_validate"):
                         alloc.action_validate()
