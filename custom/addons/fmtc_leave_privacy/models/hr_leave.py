@@ -41,16 +41,31 @@ class HrLeave(models.Model):
         for leave in self:
             leave.is_time_off_officer = is_officer
 
-    @api.depends_context("uid")
+    @api.depends("employee_id", "company_id", "holiday_status_id")
+    @api.depends_context("uid", "allowed_company_ids")
     def _compute_allowed_holiday_status_ids(self):
-        leave_types = self.env["hr.leave.type"].sudo()
-        allowed = (
-            leave_types.search([])
-            if self._is_time_off_officer()
-            else leave_types.browse(ALLOWED_EMPLOYEE_TYPE_IDS).exists()
-        )
+        leave_type_model = self.env["hr.leave.type"]
+        is_officer = self._is_time_off_officer()
+        allowed_company_ids = self.env.context.get("allowed_company_ids") or self.env.companies.ids
+
         for leave in self:
-            leave.allowed_holiday_status_ids = allowed
+            if is_officer:
+                leave.allowed_holiday_status_ids = leave_type_model.search([])
+                continue
+
+            company_ids = allowed_company_ids
+            if leave.company_id:
+                company_ids = [leave.company_id.id]
+
+            domain = [
+                ("id", "in", ALLOWED_EMPLOYEE_TYPE_IDS),
+                "|",
+                ("company_id", "=", False),
+                ("company_id", "in", company_ids),
+            ]
+            # Use sudo() only to check existence across rules, then intersect with readable records
+            candidate_ids = leave_type_model.sudo().search(domain).ids
+            leave.allowed_holiday_status_ids = leave_type_model.browse(candidate_ids).exists()
 
     @api.model_create_multi
     def create(self, vals_list):
