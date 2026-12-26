@@ -1,6 +1,7 @@
 from odoo import api, fields, models
 
 LEAVE_REQUEST_TYPE_ID = 75
+ALLOWED_EMPLOYEE_TYPE_IDS = [75, 76, 77, 78]
 
 
 class HrLeave(models.Model):
@@ -15,6 +16,11 @@ class HrLeave(models.Model):
         string="Is Time Off Officer",
         compute="_compute_is_time_off_officer",
     )
+    allowed_holiday_status_ids = fields.Many2many(
+        comodel_name="hr.leave.type",
+        string="Allowed Time Off Types",
+        compute="_compute_allowed_holiday_status_ids",
+    )
     employee_display_type_id = fields.Many2one(
         comodel_name="hr.leave.type",
         string="Time Off Type",
@@ -23,13 +29,28 @@ class HrLeave(models.Model):
         readonly=True,
     )
 
+    def _is_time_off_officer(self):
+        return (
+            self.env.user.has_group("hr_holidays.group_hr_holidays_user")
+            or self.env.user.has_group("hr_holidays.group_hr_holidays_manager")
+        )
+
     @api.depends_context("uid")
     def _compute_is_time_off_officer(self):
-        is_officer = self.env.user.has_group("hr_holidays.group_hr_holidays_user") or self.env.user.has_group(
-            "hr_holidays.group_hr_holidays_manager"
-        )
+        is_officer = self._is_time_off_officer()
         for leave in self:
             leave.is_time_off_officer = is_officer
+
+    @api.depends_context("uid")
+    def _compute_allowed_holiday_status_ids(self):
+        leave_types = self.env["hr.leave.type"].sudo()
+        allowed = (
+            leave_types.search([])
+            if self._is_time_off_officer()
+            else leave_types.browse(ALLOWED_EMPLOYEE_TYPE_IDS).exists()
+        )
+        for leave in self:
+            leave.allowed_holiday_status_ids = allowed
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -48,13 +69,12 @@ class HrLeave(models.Model):
 
     def _compute_display_name(self):
         super()._compute_display_name()
-        is_officer = self.env.user.has_group("hr_holidays.group_hr_holidays_user") or self.env.user.has_group(
-            "hr_holidays.group_hr_holidays_manager"
-        )
-        if is_officer or self.env.su:
+        if self._is_time_off_officer() or self.env.su:
             return
         for leave in self:
             if leave.requested_as_leave_request and leave.display_name:
                 actual_name = leave.holiday_status_id.name or ""
                 if actual_name and actual_name in leave.display_name:
-                    leave.display_name = leave.display_name.replace(actual_name, "Leave Request", 1)
+                    leave.display_name = leave.display_name.replace(
+                        actual_name, "Leave Request", 1
+                    )
