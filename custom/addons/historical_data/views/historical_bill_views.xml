@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_historical_data_bill_list" model="ir.ui.view">
+        <field name="name">historical.data.bill.list</field>
+        <field name="model">historical.data.bill</field>
+        <field name="arch" type="xml">
+            <list string="Bills" decoration-muted="bill_status == 'cancelled'">
+                <field name="name" string="Reference"/>
+                <field name="vendor_name"/>
+                <field name="company_id"/>
+                <field name="bill_date"/>
+                <field name="due_date"/>
+                <field name="purchase_order_number"/>
+                <field name="currency"/>
+                <field name="total_amount" sum="Total"/>
+                <field name="bill_status" widget="badge"
+                       decoration-info="bill_status == 'draft'"
+                       decoration-success="bill_status == 'paid'"
+                       decoration-warning="bill_status in ('partial', 'overdue')"
+                       decoration-muted="bill_status == 'cancelled'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_historical_data_bill_form" model="ir.ui.view">
+        <field name="name">historical.data.bill.form</field>
+        <field name="model">historical.data.bill</field>
+        <field name="arch" type="xml">
+            <form string="Historical Bill">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Vendor Invoice Number"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Vendor Information">
+                            <field name="vendor_name"/>
+                            <field name="bill_date"/>
+                            <field name="due_date"/>
+                            <field name="payment_term"/>
+                            <field name="purchase_order_number"/>
+                        </group>
+                        <group string="Bill Details">
+                            <field name="company_id"/>
+                            <field name="currency"/>
+                            <field name="exchange_rate"/>
+                            <field name="bill_status"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Invoice Lines" name="invoice_lines">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="product_label"/>
+                                    <field name="account"/>
+                                    <field name="description" optional="show"/>
+                                    <field name="quantity"/>
+                                    <field name="price"/>
+                                    <field name="item_amount" readonly="1"/>
+                                    <field name="tax_description"/>
+                                    <field name="tax_amount"/>
+                                </list>
+                                <form string="Invoice Line">
+                                    <group>
+                                        <group>
+                                            <field name="product_label"/>
+                                            <field name="account"/>
+                                            <field name="description"/>
+                                        </group>
+                                        <group>
+                                            <field name="quantity"/>
+                                            <field name="price"/>
+                                            <field name="item_amount" readonly="1"/>
+                                            <field name="tax_description"/>
+                                            <field name="tax_amount"/>
+                                        </group>
+                                    </group>
+                                </form>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="subtotal" readonly="1"/>
+                                <field name="tax_total" readonly="1"/>
+                                <field name="total_amount" readonly="1"
+                                       class="oe_subtotal_footer_separator"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_historical_data_bill_search" model="ir.ui.view">
+        <field name="name">historical.data.bill.search</field>
+        <field name="model">historical.data.bill</field>
+        <field name="arch" type="xml">
+            <search string="Search Bills">
+                <field name="name" string="Reference"/>
+                <field name="vendor_name"/>
+                <field name="purchase_order_number"/>
+                <field name="bill_status"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_historical_data_bills" model="ir.actions.act_window">
+        <field name="name">Bills</field>
+        <field name="res_model">historical.data.bill</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_historical_data_bill_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first historical bill
+            </p>
+            <p>Store historical vendor bill information independently of Accounting.</p>
+        </field>
+    </record>
+</odoo>
