@@ -256,7 +256,7 @@
         <!-- Second Column: L-Shape Layout (Company Name -> Address -> TRN -> Payslip Details) -->
         <td style="width:77%; padding-left:15px; vertical-align:top;">
             <!-- Row 1: Prominent Single-Line Company Name -->
-            <div class="company-name-text" style="color:#1f3a93; font-size:20px; font-weight:bold; white-space:nowrap; margin-bottom:4px;">
+            <div class="company-name-text" style="color:#1f3a93; font-size:20px; font-weight:bold; white-space:nowrap; margin-bottom:4px;text-transform:uppercase;">
                 <span t-field="o.company_id.name"/>
             </div>
 
@@ -745,7 +745,8 @@
                             </t>
                         </td>
                         <td style="vertical-align:middle; padding:0; font-size:8px; white-space:nowrap;">
-                            <t t-if="o.company_id.id == 1">PO Box 451269, Shed-2, Plot 1586, Umm Dera, Umm Al Quwain</t>
+                            <t t-if="o.company_id.id == 1">Office No. M-015, Bin Shahib Mall,Al Qusais Industrial Area 1
+Dubai, United Arab Emirates</t>
                             <t t-if="o.company_id.id == 2">PO Box 4084, Shed-1, Plot 1586, Umm Dera, Umm Al Quwain</t>
                             <t t-if="o.company_id.id == 3">P.O Box : 3025, P.C : 130 - Al Azaiba, Sultanate of Oman</t>
                         </td>
