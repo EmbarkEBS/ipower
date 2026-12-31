@@ -25,7 +25,8 @@
 
             <t t-set="working_days"
                t-value="sum(o.worked_days_line_ids.mapped('number_of_days'))"/>
-
+<t t-set="curr_code"
+   t-value="'OMR' if o.company_id.id == 3 else ('AED' if o.company_id.id in (1, 2) else (o.currency_id.name or ''))"/>
            <div t-attf-class="page #{'company-3-green' if o.company_id.id == 3 else ''}">
 
                 <style>
@@ -480,7 +481,7 @@
     <tr>
         <th>Description</th>
         <th style="text-align:right;">Rate</th>
-        <th style="text-align:right;">Amount (AED)</th>
+        <th style="text-align:right;">Amount (<t t-esc="curr_code"/>)</th>
                                 </tr>
 
                                <t t-foreach="o.line_ids.filtered(
@@ -558,7 +559,7 @@
 
                                 <tr>
                                     <th>Description</th>
-                                    <th style="text-align:right;">Amount (AED)</th>
+                                <th style="text-align:right;">Amount (<t t-esc="curr_code"/>)</th>
                                 </tr>
 
                                 <t t-foreach="o.line_ids.filtered(lambda l: l.appears_on_payslip and l.total &lt; 0)" t-as="line">
@@ -634,7 +635,7 @@
 
         <td style="width:20%;">
             <div class="summary-box">
-                <div class="summary-title">TOTAL EARNINGS (AED)</div>
+               <div class="summary-title">TOTAL EARNINGS (<t t-esc="curr_code"/>)</div>
                 <div class="summary-value">
                     <span t-esc="'{:,.2f}'.format(earnings)"/>
                 </div>
@@ -643,7 +644,7 @@
 
         <td style="width:20%;">
             <div class="summary-box">
-                <div class="summary-title">TOTAL DEDUCTIONS (AED)</div>
+                <div class="summary-title">TOTAL DEDUCTIONS (<t t-esc="curr_code"/>)</div>
                 <div class="summary-value">
                     <span t-esc="'{:,.2f}'.format(deductions)"/>
                 </div>
@@ -653,7 +654,7 @@
         <td style="width:18%;">
            <t t-if="o.company_id.id == 3">
             <div class="net-box1">
-                <div style="font-size:12px;font-weight:bold;">NET PAY (AED)</div>
+             <div style="font-size:12px;font-weight:bold;">NET PAY (<t t-esc="curr_code"/>)</div>
                 <div style="font-size:12px;font-weight:bold;">
                     <span t-esc="'{:,.2f}'.format(o.net_wage)"/>
                 </div>
