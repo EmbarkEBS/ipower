@@ -62,7 +62,7 @@ td, th {
 
                                             <strong style="
                                                 color:#1a3a5a;
-                                                font-size:15px;
+                                                font-size:15px;text-transform:uppercase;
                                             ">
                                                 <span t-esc="company.name"/>
                                             </strong>
@@ -277,7 +277,8 @@ td, th {
         ">
 
           <t t-if="o.company_id.id == 1">
-           <span>Shed-2, Plot 1586, Umm Dera, Al Raafah, Umm Al Quwain - United Arab Emirates</span></t>
+           <span>Office No. M-015, Bin Shahib Mall,Al Qusais Industrial Area 1
+Dubai, United Arab Emirates</span></t>
            <t t-if="o.company_id.id == 2">
            <span>Shed-1, Plot 1586, Umm Dera, Al Raafah, Umm Al Quwain - United Arab Emirates</span></t>
           <t t-if="o.company_id.id == 3">
