@@ -63,13 +63,13 @@ td, th {
                                                 color:#1a3a5a;
                                                 font-size:15px;text-transform:uppercase;
                                             ">
-                                                <span t-esc="company.name"/>
+                                                <span t-esc="company.name"/>,
                                             </strong>
 
                                             <br/>
 
                                             <span t-esc="company.street or ''"/>
-                                            <t t-if="o.company_id.id == 1"><span>, Dubai</span></t>
+                                            <t t-if="o.company_id.id == 1"><span> Dubai</span></t>
                                             <t t-if="o.company_id.id == 2"><span>, Umm Al-Quwain </span></t>
 
                                           
