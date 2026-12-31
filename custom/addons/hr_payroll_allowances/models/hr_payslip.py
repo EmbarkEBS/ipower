@@ -1,6 +1,33 @@
+import calendar
+
 from odoo import api, models
 
 from .hr_version import ALLOWANCE_FIELD_MAP
+
+PRORATED_FIELDS = {'housing_allowance', 'travel_allowance'}
+
+
+def _prorate_amount_for_slip(slip, field_name):
+    src = slip.version_id or slip.employee_id.version_id or slip.employee_id
+    amount = (getattr(src, field_name, 0.0) or 0.0) if src else 0.0
+    if not amount or not slip.date_from or not slip.date_to:
+        return 0.0
+
+    period_start = slip.date_from
+    period_end = slip.date_to
+    days_in_month = calendar.monthrange(period_start.year, period_start.month)[1]
+
+    version = slip.version_id or slip.employee_id.version_id
+    join_date = version.date_start if version and version.date_start else None
+    if not join_date and slip.employee_id and slip.employee_id.create_date:
+        join_date = slip.employee_id.create_date.date()
+
+    start_date = max(period_start, join_date) if join_date else period_start
+    if start_date > period_end:
+        return 0.0
+
+    active_days = (period_end - start_date).days + 1
+    return round(amount * (active_days / days_in_month), 3)
 
 
 class HrPayslip(models.Model):
@@ -16,6 +43,10 @@ class HrPayslip(models.Model):
             or 'FMTC' in name
             or 'FAHAD MAQBOOL' in name
         )
+
+    def get_prorated_allowance(self, field_name):
+        self.ensure_one()
+        return _prorate_amount_for_slip(self, field_name)
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -50,6 +81,8 @@ class HrPayslip(models.Model):
                         "src = payslip.version_id or employee.version_id or employee\n"
                         f"result = -(src.{field_name} or 0.0)"
                     )
+                elif field_name in PRORATED_FIELDS:
+                    expr = f"result = payslip.get_prorated_allowance('{field_name}')"
                 else:
                     expr = (
                         "src = payslip.version_id or employee.version_id or employee\n"
